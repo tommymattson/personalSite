@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Vacation Planner &amp; Packing List</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Styles & Print Media Rules for Clean PDF / Paper Export -->
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+    }
+
+    /* Crisp PDF & Paper Print Stylesheet */
+    @media print {
+      @page {
+        margin: 0.5in;
+        size: portrait;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+      .print-avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="no-print hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl items-center gap-2.5 text-sm font-medium transition-all">
+    <span class="text-amber-400" id="toast-icon"></span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE APPLICATION SHELL (Hidden during printing)                -->
+  <!-- ===================================================================== -->
+  <div class="no-print pb-16">
+
+    <!-- Top Hero Header -->
+    <header class="bg-gradient-to-r from-teal-800 via-teal-700 to-emerald-800 text-white shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+
+          <!-- Brand, Days/Nights Pill & Editable Trip Destination -->
+          <div class="space-y-2 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-teal-50 text-xs font-semibold tracking-wide uppercase">
+                <span id="header-sun-icon" class="text-amber-300 flex items-center"></span>
+                <span>Family Vacation &amp; Packing Planner</span>
+              </div>
+
+              <!-- Calculated Days & Nights Pill -->
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold tracking-wide">
+                <span id="badge-days-text">6 Days</span>
+                <span class="opacity-60">&bull;</span>
+                <span id="badge-nights-text">5 Nights</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <span id="header-pin-icon" class="text-amber-300 flex-shrink-0"></span>
+              <input
+                id="trip-destination-input"
+                type="text"
+                placeholder="Enter Trip Name or Destination..."
+                aria-label="Trip Name or Destination"
+                class="bg-transparent border-b-2 border-white/30 focus:border-amber-300 focus:outline-none text-2xl sm:text-3xl font-bold text-white placeholder-teal-200/70 w-full sm:w-auto sm:min-w-[340px] pb-0.5 transition-colors rounded-none"
+              />
+            </div>
+
+            <p id="header-date-range" class="text-xs sm:text-sm text-teal-100/90 font-medium flex items-center gap-1.5"></p>
+          </div>
+
+          <!-- Start Date, End Date, Calculated Trip Length & Action Buttons -->
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Start Date Picker -->
+            <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-3.5 py-2">
+              <label for="trip-start-date" class="block text-[11px] uppercase tracking-wider text-teal-100 font-semibold">
+                Start Date
+              </label>
+              <input
+                id="trip-start-date"
+                type="date"
+                class="bg-transparent text-white text-sm font-semibold focus:outline-none mt-0.5 cursor-pointer [color-scheme:dark]"
+              />
+            </div>
+
+            <!-- End Date Picker -->
+            <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-3.5 py-2">
+              <label for="trip-end-date" class="block text-[11px] uppercase tracking-wider text-teal-100 font-semibold">
+                End Date
+              </label>
+              <input
+                id="trip-end-date"
+                type="date"
+                class="bg-transparent text-white text-sm font-semibold focus:outline-none mt-0.5 cursor-pointer [color-scheme:dark]"
+              />
+            </div>
+
+            <!-- Calculated Trip Length Card -->
+            <div class="bg-teal-950/40 border border-amber-300/30 rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-amber-200 font-semibold">
+                  Trip Length
+                </div>
+                <div id="trip-length-card-text" class="text-sm sm:text-base font-extrabold text-white mt-0.5 whitespace-nowrap">
+                  6 Days &bull; 5 Nights
+                </div>
+              </div>
+            </div>
+
+            <!-- Print / Export PDF Toggle Button -->
+            <button
+              type="button"
+              id="header-print-btn"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm shadow-lg transition-all cursor-pointer"
+            >
+              <span id="header-print-icon"></span>
+              <span id="header-print-btn-text">Print / Save PDF</span>
+            </button>
+
+            <!-- Save Trip Backup File (.json) -->
+            <button
+              type="button"
+              id="save-trip-file-btn"
+              title="Download a backup file of this trip to reopen later or share with family"
+              class="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              <span id="header-download-icon"></span>
+              <span>Save File</span>
+            </button>
+
+            <!-- Load Trip Backup File (.json) -->
+            <button
+              type="button"
+              id="load-trip-file-btn"
+              title="Load a previously saved trip file from your device"
+              class="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              <span id="header-upload-icon"></span>
+              <span>Load File</span>
+            </button>
+            <input
+              id="load-trip-file-input"
+              type="file"
+              accept=".json,application/json"
+              class="hidden"
+            />
+
+            <!-- Reset / Sample Trip Button -->
+            <button
+              type="button"
+              id="open-reset-modal-btn"
+              title="Reset or load sample trip"
+              class="p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white transition cursor-pointer"
+            ></button>
+          </div>
+        </div>
+
+        <!-- Overall Packing Progress Bar & Auto-Save Status -->
+        <div class="mt-6 pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-sm font-medium text-teal-50">Suitcase Packing Readiness:</span>
+            <span id="overall-progress-label" class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-bold">
+              0 / 0 items packed (0%)
+            </span>
+            <span
+              id="arrival-progress-label"
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-100 text-xs font-semibold"
+            ></span>
+            <span
+              id="autosave-status-badge"
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/45 border border-emerald-300/25 text-emerald-100 text-[11px] font-medium"
+            ></span>
+          </div>
+          <div class="w-full sm:w-72 h-2.5 bg-teal-950/50 rounded-full overflow-hidden">
+            <div id="overall-progress-bar" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+      <!-- Family Travelers & Shared Gear Strip -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2">
+            <span id="members-section-icon" class="text-teal-700"></span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-800">
+              Family Travelers &amp; Shared Gear
+            </h2>
+            <span class="text-xs text-slate-500 hidden sm:inline">
+              (Click a member to filter their packing list)
+            </span>
+          </div>
+          <button
+            type="button"
+            id="add-member-btn"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold text-xs sm:text-sm border border-teal-200 transition cursor-pointer"
+          ></button>
+        </div>
+
+        <div id="members-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+      </section>
+
+      <!-- Navigation Tabs & Persistent Search/Filter Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3">
+        <div id="nav-tabs-container" class="flex flex-wrap items-center gap-2"></div>
+
+        <!-- Search & Hide Packed Controls -->
+        <div id="filter-controls-bar" class="flex flex-wrap items-center gap-2">
+          <input
+            id="search-items-input"
+            type="text"
+            placeholder="Search items..."
+            class="px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 w-40 sm:w-48"
+          />
+          <label class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 bg-white px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+            <input
+              id="hide-packed-checkbox"
+              type="checkbox"
+              class="rounded text-teal-600 focus:ring-teal-500"
+            />
+            <span>Hide Packed</span>
+          </label>
+          <button
+            type="button"
+            id="clear-filters-btn"
+            class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 px-2 py-1 cursor-pointer"
+          >
+            Clear Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Workspace: Either Print Preview OR Planner (Left Form + Right Views) -->
+      <div id="print-preview-workspace" class="hidden space-y-6"></div>
+
+      <div id="planner-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column: Add Packing Item Form & Quick-Add Suggestions -->
+        <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-6">
+          <form id="add-item-form" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                <span id="form-plus-icon" class="text-teal-600"></span>
+                <span>Add Packing Item</span>
+              </h3>
+              <button
+                type="button"
+                id="toggle-multi-assign-btn"
+                class="text-xs font-semibold px-2.5 py-1 rounded-lg border transition cursor-pointer"
+              >
+                Assign Multiple?
+              </button>
+            </div>
+
+            <!-- 1. Who is this for? -->
+            <div>
+              <label id="who-label" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                1. Who is this for?
+              </label>
+              <div id="form-member-pills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- 2. Entire Trip, Buy on Arrival, or Specific Day? -->
+            <div>
+              <label for="new-item-scope" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                2. Pack or Buy on Arrival?
+              </label>
+              <select
+                id="new-item-scope"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              ></select>
+            </div>
+
+            <!-- 3. Item Name & Qty -->
+            <div class="grid grid-cols-4 gap-2.5">
+              <div class="col-span-3">
+                <label for="new-item-name" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  3. Item Name
+                </label>
+                <input
+                  id="new-item-name"
+                  type="text"
+                  required
+                  placeholder="e.g., Pajamas, Toothbrush..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+              </div>
+              <div>
+                <label for="new-item-qty" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Qty
+                </label>
+                <input
+                  id="new-item-qty"
+                  type="number"
+                  min="1"
+                  max="99"
+                  value="1"
+                  class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm text-center font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+              </div>
+            </div>
+
+            <!-- Category & Optional Note -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="new-item-category" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Category
+                </label>
+                <select
+                  id="new-item-category"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                ></select>
+              </div>
+              <div>
+                <label for="new-item-notes" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Note (Optional)
+                </label>
+                <input
+                  id="new-item-notes"
+                  type="text"
+                  placeholder="Carry-on, waterproof..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              id="submit-add-item-btn"
+              class="w-full py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+            ></button>
+          </form>
+
+          <!-- Quick-Add Suggestions Card -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5">
+            <div class="flex items-center gap-2 mb-2">
+              <span id="quick-sparkles-icon" class="text-amber-500"></span>
+              <h4 id="quick-suggestions-title" class="font-bold text-sm text-slate-800">Quick-Add Suggestions</h4>
+            </div>
+            <p id="quick-suggestions-subtitle" class="text-xs text-slate-500 mb-3">
+              Adds directly to currently selected person(s) above:
+            </p>
+            <div id="quick-suggestions-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Active Packing View Content -->
+        <div id="active-view-column" class="lg:col-span-8 space-y-6"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DEDICATED PRINT-ONLY ROOT (Rendered cleanly to Paper / Save as PDF)   -->
+  <!-- ===================================================================== -->
+  <div id="print-only-root" class="hidden print-only"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS CONTAINER                                                      -->
+  <!-- ===================================================================== -->
+  <div id="modal-backdrop" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm items-center justify-center p-4">
+    <div id="modal-card" class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    // --- Inline SVG Icons Helper ---
+    const ICONS = {
+      sun: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+      pin: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+      calendar: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>',
+      calendarDays: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>',
+      printer: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>',
+      rotateCcw: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+      users: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      userPlus: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>',
+      listChecks: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>',
+      plus: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+      plusSm: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+      sparkles: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>',
+      check: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+      checkSm: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+      edit: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>',
+      trash: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+      copy: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+      luggage: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14"/><path d="M10 20h4"/><circle cx="16" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg>',
+      x: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+      shirt: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>',
+      droplets: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>',
+      smartphone: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>',
+      fileText: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
+      compass: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+      package: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+      shoppingCart: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>',
+      shoppingCartSm: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>',
+      download: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
+      upload: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>'
+    };
+
+    // --- Color Palettes & Categories ---
+    const MEMBER_COLORS = [
+      { id: 'teal', name: 'Ocean Teal', bg: 'bg-teal-100', text: 'text-teal-800', border: 'border-teal-300', accent: 'bg-teal-600', ring: 'ring-teal-500' },
+      { id: 'amber', name: 'Sunset Amber', bg: 'bg-amber-100', text: 'text-amber-800', border: 'border-amber-300', accent: 'bg-amber-500', ring: 'ring-amber-500' },
+      { id: 'indigo', name: 'Twilight Indigo', bg: 'bg-indigo-100', text: 'text-indigo-800', border: 'border-indigo-300', accent: 'bg-indigo-600', ring: 'ring-indigo-500' },
+      { id: 'rose', name: 'Coral Rose', bg: 'bg-rose-100', text: 'text-rose-800', border: 'border-rose-300', accent: 'bg-rose-500', ring: 'ring-rose-500' },
+      { id: 'emerald', name: 'Pine Emerald', bg: 'bg-emerald-100', text: 'text-emerald-800', border: 'border-emerald-300', accent: 'bg-emerald-600', ring: 'ring-emerald-500' },
+      { id: 'purple', name: 'Lavender', bg: 'bg-purple-100', text: 'text-purple-800', border: 'border-purple-300', accent: 'bg-purple-600', ring: 'ring-purple-500' },
+      { id: 'sky', name: 'Sky Blue', bg: 'bg-sky-100', text: 'text-sky-800', border: 'border-sky-300', accent: 'bg-sky-600', ring: 'ring-sky-500' },
+      { id: 'slate', name: 'Shared Slate', bg: 'bg-slate-200', text: 'text-slate-800', border: 'border-slate-300', accent: 'bg-slate-700', ring: 'ring-slate-500' }
+    ];
+
+    const CATEGORIES = [
+      { id: 'Clothing', label: 'Clothing', icon: ICONS.shirt, color: 'text-blue-600 bg-blue-50 border-blue-200' },
+      { id: 'Toiletries', label: 'Toiletries', icon: ICONS.droplets, color: 'text-cyan-600 bg-cyan-50 border-cyan-200' },
+      { id: 'Electronics', label: 'Electronics', icon: ICONS.smartphone, color: 'text-purple-600 bg-purple-50 border-purple-200' },
+      { id: 'Documents', label: 'Documents', icon: ICONS.fileText, color: 'text-amber-600 bg-amber-50 border-amber-200' },
+      { id: 'Gear', label: 'Excursion & Gear', icon: ICONS.compass, color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
+      { id: 'Groceries', label: 'Groceries & Snacks', icon: ICONS.shoppingCartSm, color: 'text-orange-600 bg-orange-50 border-orange-200' },
+      { id: 'Misc', label: 'Essentials & Misc', icon: ICONS.package, color: 'text-slate-600 bg-slate-50 border-slate-200' }
+    ];
+
+    const QUICK_SUGGESTIONS = [
+      { name: 'Toothbrush & Toothpaste', category: 'Toiletries', scope: 'general', qty: 1 },
+      { name: 'Phone Charger & Cable', category: 'Electronics', scope: 'general', qty: 1 },
+      { name: 'Passport / ID', category: 'Documents', scope: 'general', qty: 1 },
+      { name: 'Pajamas / Sleepwear', category: 'Clothing', scope: 'general', qty: 2 },
+      { name: 'Sunscreen & Lip Balm', category: 'Toiletries', scope: 'general', qty: 1 },
+      { name: 'First Aid & Medications', category: 'Misc', scope: 'general', qty: 1 },
+      { name: 'Travel Outfit & Comfy Shoes', category: 'Clothing', scope: 'day-1', qty: 1 },
+      { name: 'Swimsuit & Rashguard', category: 'Clothing', scope: 'day-2', qty: 1 },
+      { name: 'Beach Towel & Goggles', category: 'Gear', scope: 'day-2', qty: 1 },
+      { name: 'Daypack & Reusable Water Bottle', category: 'Gear', scope: 'general', qty: 1 }
+    ];
+
+    const ARRIVAL_SUGGESTIONS = [
+      { name: 'Bottled Water & Drinks', category: 'Groceries', scope: 'arrival', qty: 1 },
+      { name: 'Breakfast Items & Hotel Snacks', category: 'Groceries', scope: 'arrival', qty: 1 },
+      { name: 'Fresh Fruit & Juice Boxes', category: 'Groceries', scope: 'arrival', qty: 1 },
+      { name: 'Full-Size Spray Sunscreen', category: 'Toiletries', scope: 'arrival', qty: 2 },
+      { name: 'Aloe Vera & Bug Spray', category: 'Toiletries', scope: 'arrival', qty: 1 },
+      { name: 'Diapers, Wipes & Swim Diapers', category: 'Misc', scope: 'arrival', qty: 1 },
+      { name: 'Paper Towels & Ziploc Bags', category: 'Misc', scope: 'arrival', qty: 1 },
+      { name: 'Inexpensive Sand Toys / Floaties', category: 'Gear', scope: 'arrival', qty: 1 }
+    ];
+
+    const AVATAR_OPTIONS = ['👩', '👨', '👦', '👧', '👶', '🧑', '👵', '👴', '🐶', '🎒', '🧳', '👨‍👩‍👧‍👦'];
+
+    // --- Default Sample Data (6 Days • 5 Nights) ---
+    const getSampleTrip = () => ({
+      destination: 'Family Vacation',
+      startDate: '2026-12-19',
+      endDate: '2026-12-24',
+      days: 6,
+      nights: 5,
+      arrivalStoreNote: 'Grocery & essentials stop on the way to the hotel',
+      dayPlans: {
+        1: 'Travel & Check-in',
+        2: 'Pool / Waterfront Day',
+        3: 'Outdoor Sightseeing & Excursion',
+        4: 'Local Exploring & Family Activity',
+        5: 'Nice Dinner Out & Relaxing',
+        6: 'Pack Up & Travel Home'
+      }
+    });
+
+    const getSampleMembers = () => [
+      { id: 'shared', name: 'Shared Family Gear', avatar: '👨‍👩‍👧‍👦', colorId: 'slate', isShared: true },
+      { id: 'm1', name: 'Sarah (Mom)', avatar: '👩', colorId: 'teal', isShared: false },
+      { id: 'm2', name: 'David (Dad)', avatar: '👨', colorId: 'indigo', isShared: false },
+      { id: 'm3', name: 'Leo', avatar: '👦', colorId: 'amber', isShared: false },
+      { id: 'm4', name: 'Maya', avatar: '👧', colorId: 'rose', isShared: false }
+    ];
+
+    const getSampleItems = () => [
+      { id: 'i1', name: 'Family Sunscreen', memberId: 'shared', day: null, category: 'Toiletries', quantity: 2, packed: true, notes: 'Pack in checked bag' },
+      { id: 'i2', name: 'First Aid Kit & Basic Medications', memberId: 'shared', day: null, category: 'Misc', quantity: 1, packed: true, notes: '' },
+      { id: 'i3', name: 'Portable Power Bank & Multi-USB Charger', memberId: 'shared', day: null, category: 'Electronics', quantity: 1, packed: false, notes: 'Carry-on' },
+      { id: 'i4', name: 'Collapsible Day Cooler & Towels', memberId: 'shared', day: 2, category: 'Gear', quantity: 1, packed: false, notes: 'For Day 2 outing' },
+      { id: 'i5', name: 'Daypack & Bug Spray', memberId: 'shared', day: 3, category: 'Gear', quantity: 1, packed: false, notes: 'For outdoor excursion' },
+      { id: 'i_arr1', name: 'Bottled Water & Drinks', memberId: 'shared', day: null, buyOnArrival: true, category: 'Groceries', quantity: 1, packed: false, notes: 'First grocery stop' },
+      { id: 'i_arr2', name: 'Fresh Fruit, Granola Bars & Breakfast Snacks', memberId: 'shared', day: null, buyOnArrival: true, category: 'Groceries', quantity: 1, packed: false, notes: 'For hotel room' },
+      { id: 'i_arr3', name: 'Full-Size Sunscreen & Extra Paper Towels', memberId: 'shared', day: null, buyOnArrival: true, category: 'Misc', quantity: 1, packed: false, notes: 'Easier to buy after arriving' },
+      { id: 'i6', name: 'IDs, Boarding Passes & Hotel Confirmations', memberId: 'm1', day: null, category: 'Documents', quantity: 1, packed: true, notes: '' },
+      { id: 'i7', name: 'Toiletry Bag & Skincare', memberId: 'm1', day: null, category: 'Toiletries', quantity: 1, packed: false, notes: '' },
+      { id: 'i8', name: 'Comfy Travel Outfit + Light Cardigan', memberId: 'm1', day: 1, category: 'Clothing', quantity: 1, packed: true, notes: 'Layers for travel day' },
+      { id: 'i9', name: 'Swimsuit, Sun Hat & Coverup', memberId: 'm1', day: 2, category: 'Clothing', quantity: 1, packed: false, notes: '' },
+      { id: 'i10', name: 'Nice Dinner Outfit & Sandals', memberId: 'm1', day: 5, category: 'Clothing', quantity: 1, packed: false, notes: 'Evening dinner out' },
+      { id: 'i11', name: 'Camera, Memory Cards & Charger', memberId: 'm2', day: null, category: 'Electronics', quantity: 1, packed: true, notes: '' },
+      { id: 'i12', name: 'Rental Car Confirmation & Wallet', memberId: 'm2', day: 1, category: 'Documents', quantity: 1, packed: true, notes: '' },
+      { id: 'i13', name: 'Swim Trunks & Sunglasses', memberId: 'm2', day: 2, category: 'Clothing', quantity: 1, packed: false, notes: '' },
+      { id: 'i14', name: 'Quick-Dry Shorts & Walking Shoes', memberId: 'm2', day: 3, category: 'Clothing', quantity: 1, packed: false, notes: 'Comfortable for all-day walking' },
+      { id: 'i15', name: 'Collared Shirt & Chinos', memberId: 'm2', day: 5, category: 'Clothing', quantity: 1, packed: false, notes: 'Evening dinner out' },
+      { id: 'i16', name: 'Handheld Game / Tablet, Headphones & Charger', memberId: 'm3', day: 1, category: 'Electronics', quantity: 1, packed: true, notes: 'For travel day' },
+      { id: 'i17', name: 'Pajamas, Socks & Underwear Set', memberId: 'm3', day: null, category: 'Clothing', quantity: 6, packed: false, notes: '1 extra set just in case' },
+      { id: 'i18', name: 'Swim Trunks, Rashguard & Goggles', memberId: 'm3', day: 2, category: 'Clothing', quantity: 1, packed: false, notes: '' },
+      { id: 'i19', name: 'Comfortable Sneakers / Trail Shoes', memberId: 'm3', day: 3, category: 'Gear', quantity: 1, packed: false, notes: 'For Day 3 excursion' },
+      { id: 'i20', name: 'Favorite Stuffed Animal & Activity Book', memberId: 'm4', day: 1, category: 'Misc', quantity: 1, packed: true, notes: 'Keep in personal backpack' },
+      { id: 'i21', name: 'Toothbrush & Hairbrush', memberId: 'm4', day: null, category: 'Toiletries', quantity: 1, packed: false, notes: '' },
+      { id: 'i22', name: 'Swimsuit & Goggles', memberId: 'm4', day: 2, category: 'Gear', quantity: 1, packed: false, notes: '' },
+      { id: 'i23', name: 'Nice Outfit & Light Sweater', memberId: 'm4', day: 5, category: 'Clothing', quantity: 1, packed: false, notes: 'Evening dinner out' }
+    ];
+
+    // --- Safe HTML Escaping & Date Utilities ---
+    const escapeHtml = (str) => {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    };
+
+    const parseLocalDate = (dateStr) => {
+      if (!dateStr) return null;
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return null;
+      return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    };
+
+    const toDateInputString = (dateObj) => {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
+
+    const addDaysToDateStr = (dateStr, daysToAdd) => {
+      const d = parseLocalDate(dateStr) || new Date();
+      d.setDate(d.getDate() + daysToAdd);
+      return toDateInputString(d);
+    };
+
+    const calculateDaysAndNights = (startDateStr, endDateStr) => {
+      const start = parseLocalDate(startDateStr);
+      const end = parseLocalDate(endDateStr);
+      if (!start || !end) return { days: 1, nights: 0 };
+      const diffMs = end.getTime() - start.getTime();
+      const nights = Math.max(0, Math.round(diffMs / (1000 * 60 * 60 * 24)));
+      return { days: nights + 1, nights };
+    };
+
+    const formatDayDate = (startDateStr, dayNumber) => {
+      const date = parseLocalDate(startDateStr);
+      if (!date) return '';
+      date.setDate(date.getDate() + (dayNumber - 1));
+      return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    };
+
+    // Detects departure / return-home day labels so they stay pinned to the final day when dates change
+    const isDeparturePlanLabel = (label) => {
+      if (!label) return false;
+      return /\b(departure|depart|flight home|fly home|return home|drive home|head home|check[\s-]?out)\b/i.test(
+        String(label).trim()
+      );
+    };
+
+    const getMemberColor = (colorId) => MEMBER_COLORS.find((c) => c.id === colorId) || MEMBER_COLORS[0];
+    const getCategoryMeta = (catId) => CATEGORIES.find((c) => c.id === catId) || CATEGORIES[CATEGORIES.length - 1];
+
+    // --- Application State & LocalStorage Persistence ---
+    const STORAGE_KEY = 'family_vacation_packing_planner_html_v2';
+
+    let state = {
+      trip: getSampleTrip(),
+      members: getSampleMembers(),
+      items: getSampleItems(),
+      activeView: 'by-member', // 'by-member' | 'by-day' | 'arrival' | 'master' | 'print-preview'
+      selectedMemberFilter: 'all',
+      selectedDayFilter: 'all', // 'all' | 'general' | 'arrival' | '1', '2'...
+      hidePacked: false,
+      searchQuery: '',
+      showMultiAssign: false,
+      newItemMemberTargets: ['m1'],
+      newItemScope: 'general', // 'general' | 'arrival' | '1', '2'...
+      printLayout: 'by-member', // 'by-member' | 'by-day' | 'arrival-only'
+      printPageBreakPerSection: true,
+      printFilterMember: 'all',
+      printShowPacked: true,
+      printShowArrival: true
+    };
+
+    // Load saved data from localStorage if available
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.trip && Array.isArray(parsed.members) && Array.isArray(parsed.items)) {
+          state.trip = parsed.trip;
+          state.members = parsed.members;
+          state.items = parsed.items;
+          state.newItemMemberTargets = [state.members[1]?.id || state.members[0]?.id || 'shared'];
+        }
+      }
+    } catch (err) {
+      console.warn('Could not read saved packing list from localStorage:', err);
+    }
+
+    const saveToStorage = () => {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            trip: state.trip,
+            members: state.members,
+            items: state.items
+          })
+        );
+        const badge = document.getElementById('autosave-status-badge');
+        if (badge) {
+          const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          badge.innerHTML = `${ICONS.checkSm}<span>Auto-saved (${escapeHtml(timeStr)})</span>`;
+        }
+      } catch (err) {
+        console.warn('Could not save packing list to localStorage:', err);
+      }
+    };
+
+    // --- Portable Trip File Export & Import (.json) ---
+    const exportTripToFile = () => {
+      try {
+        const rawTitle = (state.trip.destination || 'family-vacation').trim().toLowerCase();
+        const safeSlug = rawTitle.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'family-vacation';
+        const fileName = `${safeSlug}-packing-list.json`;
+
+        const payload = {
+          app: 'FamilyVacationPackingPlanner',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          trip: state.trip,
+          members: state.members,
+          items: state.items
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast(`Saved "${fileName}" to your downloads!`);
+      } catch (err) {
+        console.error('Failed to export trip file:', err);
+        showToast('Unable to save trip file. Please try again.');
+      }
+    };
+
+    const importTripFromFile = (file) => {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          if (
+            !parsed ||
+            typeof parsed.trip !== 'object' ||
+            !Array.isArray(parsed.members) ||
+            parsed.members.length === 0 ||
+            !Array.isArray(parsed.items)
+          ) {
+            showToast('Invalid file format — please choose a valid trip .json file.');
+            return;
+          }
+
+          // Recalculate days & nights from dates if present to guarantee consistency
+          const nextTrip = {
+            destination: parsed.trip.destination || 'Family Trip',
+            startDate: parsed.trip.startDate || toDateInputString(new Date()),
+            endDate: parsed.trip.endDate || toDateInputString(new Date()),
+            days: Number(parsed.trip.days) || 1,
+            nights: Number(parsed.trip.nights) || 0,
+            arrivalStoreNote: parsed.trip.arrivalStoreNote || '',
+            dayPlans: parsed.trip.dayPlans && typeof parsed.trip.dayPlans === 'object' ? parsed.trip.dayPlans : {}
+          };
+          if (nextTrip.startDate && nextTrip.endDate) {
+            const calc = calculateDaysAndNights(nextTrip.startDate, nextTrip.endDate);
+            nextTrip.days = calc.days;
+            nextTrip.nights = calc.nights;
+          }
+
+          state.trip = nextTrip;
+          state.members = parsed.members;
+          state.items = parsed.items;
+          state.selectedMemberFilter = 'all';
+          state.selectedDayFilter = 'all';
+          state.newItemMemberTargets = [state.members[1]?.id || state.members[0]?.id];
+          state.newItemScope = 'general';
+
+          renderAll();
+          showToast(`Loaded "${state.trip.destination}" (${state.items.length} items)`);
+        } catch (err) {
+          console.error('Failed to parse trip file:', err);
+          showToast('Could not read file — make sure it is a saved .json trip file.');
+        }
+      };
+      reader.onerror = () => {
+        showToast('Error reading file from your device.');
+      };
+      reader.readAsText(file);
+    };
+
+    // --- Toast Notification Helper ---
+    let toastTimer = null;
+    const showToast = (msg) => {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-icon').innerHTML = ICONS.sparkles;
+      document.getElementById('toast-text').textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 3000);
+    };
+
+    // --- Computed Helpers ---
+    const getFilteredItems = () => {
+      return state.items.filter((item) => {
+        const isArrival = Boolean(item.buyOnArrival);
+        if (state.selectedMemberFilter !== 'all' && item.memberId !== state.selectedMemberFilter) return false;
+        if (state.selectedDayFilter === 'general' && (isArrival || item.day !== null)) return false;
+        if (state.selectedDayFilter === 'arrival' && !isArrival) return false;
+        if (
+          state.selectedDayFilter !== 'all' &&
+          state.selectedDayFilter !== 'general' &&
+          state.selectedDayFilter !== 'arrival' &&
+          (isArrival || item.day !== Number(state.selectedDayFilter))
+        ) {
+          return false;
+        }
+        if (state.hidePacked && item.packed) return false;
+        if (state.searchQuery.trim()) {
+          const q = state.searchQuery.toLowerCase();
+          const inName = item.name.toLowerCase().includes(q);
+          const inCat = item.category.toLowerCase().includes(q);
+          const inNotes = (item.notes || '').toLowerCase().includes(q);
+          if (!inName && !inCat && !inNotes) return false;
+        }
+        return true;
+      });
+    };
+
+    // --- Render Functions ---
+
+    // 1. Render Header Stats & Inputs
+    const renderHeader = () => {
+      const { trip, items, activeView } = state;
+      const destInput = document.getElementById('trip-destination-input');
+      if (document.activeElement !== destInput) {
+        destInput.value = trip.destination;
+      }
+
+      const startInput = document.getElementById('trip-start-date');
+      if (document.activeElement !== startInput) {
+        startInput.value = trip.startDate;
+      }
+      const endInput = document.getElementById('trip-end-date');
+      endInput.min = trip.startDate;
+      if (document.activeElement !== endInput) {
+        endInput.value = trip.endDate;
+      }
+
+      const daysLabel = `${trip.days} ${trip.days === 1 ? 'Day' : 'Days'}`;
+      const nightsLabel = `${trip.nights} ${trip.nights === 1 ? 'Night' : 'Nights'}`;
+      document.getElementById('badge-days-text').textContent = daysLabel;
+      document.getElementById('badge-nights-text').textContent = nightsLabel;
+      document.getElementById('trip-length-card-text').textContent = `${daysLabel} • ${nightsLabel}`;
+
+      const startFmt = formatDayDate(trip.startDate, 1);
+      const endFmt = formatDayDate(trip.startDate, trip.days);
+      document.getElementById('header-date-range').innerHTML =
+        startFmt && endFmt
+          ? `<span class="text-amber-300">${ICONS.calendar}</span><span>${escapeHtml(startFmt)} &mdash; ${escapeHtml(endFmt)}</span>`
+          : '';
+
+      document.getElementById('header-print-btn-text').textContent =
+        activeView === 'print-preview' ? 'Back to Planner' : 'Print / Save PDF';
+
+      // Separate pre-trip suitcase packing items from Buy-on-Arrival shopping items
+      const suitcaseItems = items.filter((i) => !i.buyOnArrival);
+      const arrivalItems = items.filter((i) => Boolean(i.buyOnArrival));
+
+      const total = suitcaseItems.length;
+      const packed = suitcaseItems.filter((i) => i.packed).length;
+      const percent = total === 0 ? 0 : Math.round((packed / total) * 100);
+      document.getElementById('overall-progress-label').textContent = `${packed} / ${total} packed (${percent}%)`;
+      document.getElementById('overall-progress-bar').style.width = `${percent}%`;
+
+      const arrivalBadge = document.getElementById('arrival-progress-label');
+      const boughtCount = arrivalItems.filter((i) => i.packed).length;
+      arrivalBadge.innerHTML = `${ICONS.shoppingCartSm}<span>Buy on Arrival: ${boughtCount} / ${arrivalItems.length} bought</span>`;
+    };
+
+    // 2. Render Family Travelers Strip
+    const renderMembersStrip = () => {
+      const container = document.getElementById('members-grid');
+      container.innerHTML = state.members
+        .map((member) => {
+          const color = getMemberColor(member.colorId);
+          const mItems = state.items.filter((i) => i.memberId === member.id && !i.buyOnArrival);
+          const mArrival = state.items.filter((i) => i.memberId === member.id && Boolean(i.buyOnArrival));
+          const total = mItems.length;
+          const packed = mItems.filter((i) => i.packed).length;
+          const percent = total === 0 ? 0 : Math.round((packed / total) * 100);
+          const isSelected = state.selectedMemberFilter === member.id;
+
+          return `
+            <div
+              data-action="filter-member"
+              data-member-id="${escapeHtml(member.id)}"
+              class="relative group rounded-xl p-3.5 border transition-all cursor-pointer select-none ${
+                isSelected
+                  ? `ring-2 ${color.ring} ${color.bg} border-transparent shadow-sm`
+                  : 'bg-slate-50/70 hover:bg-white border-slate-200 hover:shadow-sm'
+              }"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-sm ${color.bg} border ${color.border}">
+                    ${escapeHtml(member.avatar)}
+                  </span>
+                  <div class="min-w-0">
+                    <h3 class="font-bold text-sm text-slate-800 truncate">${escapeHtml(member.name)}</h3>
+                    <p class="text-xs text-slate-500">
+                      ${packed} of ${total} packed${
+                        mArrival.length > 0 ? ` &bull; <span class="text-amber-700 font-semibold">${mArrival.length} on arrival</span>` : ''
+                      }
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  <button
+                    type="button"
+                    data-action="edit-member"
+                    data-member-id="${escapeHtml(member.id)}"
+                    title="Edit member"
+                    class="p-1 text-slate-400 hover:text-slate-700 rounded cursor-pointer"
+                  >${ICONS.edit}</button>
+                  ${
+                    !member.isShared
+                      ? `<button
+                          type="button"
+                          data-action="delete-member"
+                          data-member-id="${escapeHtml(member.id)}"
+                          title="Remove member"
+                          class="p-1 text-slate-400 hover:text-rose-600 rounded cursor-pointer"
+                        >${ICONS.trash}</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+              <div class="mt-3">
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full ${color.accent} transition-all duration-300" style="width: ${percent}%"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    };
+
+    // 3. Render Navigation Tabs & Filter Indicator
+    const renderNavAndFilters = () => {
+      const arrivalTotal = state.items.filter((i) => Boolean(i.buyOnArrival)).length;
+      const tabs = [
+        { id: 'by-member', label: 'By Family Member', icon: ICONS.users, variant: 'teal' },
+        { id: 'by-day', label: 'Day-by-Day Itinerary & Gear', icon: ICONS.calendarDays, variant: 'teal' },
+        {
+          id: 'arrival',
+          label: `Buy on Arrival (${arrivalTotal})`,
+          icon: ICONS.shoppingCart,
+          variant: 'orange'
+        },
+        { id: 'master', label: 'Master Category List', icon: ICONS.listChecks, variant: 'teal' },
+        { id: 'print-preview', label: 'Print / Export PDF Sheet', icon: ICONS.printer, variant: 'amber' }
+      ];
+
+      document.getElementById('nav-tabs-container').innerHTML = tabs
+        .map((t) => {
+          const active = state.activeView === t.id;
+          let cls = 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200';
+          if (active) {
+            if (t.variant === 'amber') cls = 'bg-amber-500 text-slate-950 shadow-sm';
+            else if (t.variant === 'orange') cls = 'bg-orange-600 text-white shadow-sm';
+            else cls = 'bg-teal-700 text-white shadow-sm';
+          } else if (t.variant === 'amber') {
+            cls = 'bg-white text-slate-600 hover:bg-amber-50 border border-slate-200';
+          } else if (t.variant === 'orange') {
+            cls = 'bg-white text-orange-800 hover:bg-orange-50 border border-orange-200';
+          }
+          return `
+            <button
+              type="button"
+              data-action="switch-view"
+              data-view="${t.id}"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition cursor-pointer ${cls}"
+            >
+              ${t.icon}
+              <span>${escapeHtml(t.label)}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      const filterBar = document.getElementById('filter-controls-bar');
+      if (state.activeView === 'print-preview') {
+        filterBar.classList.add('hidden');
+      } else {
+        filterBar.classList.remove('hidden');
+        document.getElementById('hide-packed-checkbox').checked = state.hidePacked;
+        const searchEl = document.getElementById('search-items-input');
+        if (document.activeElement !== searchEl) {
+          searchEl.value = state.searchQuery;
+        }
+        const clearBtn = document.getElementById('clear-filters-btn');
+        if (state.selectedMemberFilter !== 'all' || state.selectedDayFilter !== 'all' || state.searchQuery.trim()) {
+          clearBtn.classList.remove('hidden');
+        } else {
+          clearBtn.classList.add('hidden');
+        }
+      }
+    };
+
+    // 4. Render Left Add-Item Form Controls
+    const renderAddItemForm = () => {
+      // Ensure valid member targets
+      const validIds = state.members.map((m) => m.id);
+      state.newItemMemberTargets = state.newItemMemberTargets.filter((id) => validIds.includes(id));
+      if (state.newItemMemberTargets.length === 0 && validIds.length > 0) {
+        state.newItemMemberTargets = [validIds[0]];
+      }
+
+      const multiBtn = document.getElementById('toggle-multi-assign-btn');
+      multiBtn.textContent = state.showMultiAssign ? 'Multi-Select: ON' : 'Assign Multiple?';
+      multiBtn.className = `text-xs font-semibold px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+        state.showMultiAssign
+          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+      }`;
+
+      document.getElementById('who-label').textContent = state.showMultiAssign
+        ? '1. Who is this for? (Select 1 or more)'
+        : '1. Who is this for?';
+
+      const pillsHtml = state.members
+        .map((m) => {
+          const active = state.newItemMemberTargets.includes(m.id);
+          const c = getMemberColor(m.colorId);
+          return `
+            <button
+              type="button"
+              data-action="toggle-form-member"
+              data-member-id="${escapeHtml(m.id)}"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                active
+                  ? `${c.bg} ${c.text} ${c.border} ring-2 ${c.ring}`
+                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+              }"
+            >
+              <span>${escapeHtml(m.avatar)}</span>
+              <span>${escapeHtml(m.name.split(' ')[0])}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      const allIndividualsBtn = state.showMultiAssign
+        ? `<button
+            type="button"
+            data-action="select-all-individuals"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 cursor-pointer"
+          >All Individuals</button>`
+        : '';
+
+      document.getElementById('form-member-pills').innerHTML = pillsHtml + allIndividualsBtn;
+
+      // Scope Select Options (General Trip, Buy on Arrival, or Day 1..N)
+      const scopeSelect = document.getElementById('new-item-scope');
+      let scopeOptions = `<option value="general">🧳 Pack — General Trip (Used all week)</option>`;
+      scopeOptions += `<option value="arrival">🛒 Buy on Arrival (Shop at destination)</option>`;
+      for (let d = 1; d <= state.trip.days; d++) {
+        const dStr = formatDayDate(state.trip.startDate, d);
+        const plan = state.trip.dayPlans[d];
+        scopeOptions += `<option value="${d}">📅 Pack — Day ${d}${dStr ? ` (${escapeHtml(dStr)})` : ''}${plan ? ` — ${escapeHtml(plan)}` : ''}</option>`;
+      }
+      scopeSelect.innerHTML = scopeOptions;
+      if (
+        state.newItemScope !== 'general' &&
+        state.newItemScope !== 'arrival' &&
+        Number(state.newItemScope) > state.trip.days
+      ) {
+        state.newItemScope = String(state.trip.days);
+      }
+      scopeSelect.value = state.newItemScope;
+
+      const isArrivalMode = state.newItemScope === 'arrival';
+      document.getElementById('new-item-name').placeholder = isArrivalMode
+        ? 'e.g., Bottled water, Snacks, Diapers...'
+        : state.newItemScope === 'general'
+          ? 'e.g., Pajamas, Toothbrush...'
+          : `e.g., Day ${state.newItemScope} Outfit, Swim gear...`;
+
+      // Submit Button Label & Color
+      const count = state.newItemMemberTargets.length;
+      const submitBtn = document.getElementById('submit-add-item-btn');
+      submitBtn.className = `w-full py-2.5 px-4 rounded-xl ${
+        isArrivalMode ? 'bg-orange-600 hover:bg-orange-700' : 'bg-teal-700 hover:bg-teal-800'
+      } text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer`;
+      submitBtn.innerHTML = `
+        ${isArrivalMode ? ICONS.shoppingCart : ICONS.plus}
+        <span>${isArrivalMode ? 'Add to Buy on Arrival' : 'Add to Packing List'}${count > 1 ? ` (${count} people)` : ''}</span>
+      `;
+
+      // Dynamic Quick-Add Suggestions (Arrival shopping suggestions vs Suitcase packing suggestions)
+      const showArrivalSugs = isArrivalMode || state.activeView === 'arrival';
+      document.getElementById('quick-suggestions-title').textContent = showArrivalSugs
+        ? 'Quick-Add Arrival Shopping Ideas'
+        : 'Quick-Add Packing Suggestions';
+      document.getElementById('quick-suggestions-subtitle').textContent = showArrivalSugs
+        ? 'One-click items families commonly buy after landing:'
+        : 'Adds directly to currently selected person(s) above:';
+
+      const activeSuggestions = showArrivalSugs ? ARRIVAL_SUGGESTIONS : QUICK_SUGGESTIONS;
+      const sugType = showArrivalSugs ? 'arrival' : 'packing';
+      document.getElementById('quick-suggestions-list').innerHTML = activeSuggestions
+        .map(
+          (sug, idx) => `
+          <button
+            type="button"
+            data-action="quick-add-suggestion"
+            data-sug-type="${sugType}"
+            data-sug-idx="${idx}"
+            class="text-xs px-2.5 py-1.5 rounded-lg ${
+              showArrivalSugs
+                ? 'bg-orange-50/70 hover:bg-orange-100 text-orange-900 border border-orange-200'
+                : 'bg-slate-50 hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 hover:border-teal-300'
+            } transition flex items-center gap-1 cursor-pointer"
+          >
+            <span class="${showArrivalSugs ? 'text-orange-600' : 'text-teal-600'}">${ICONS.plusSm}</span>
+            <span>${escapeHtml(sug.name)}</span>
+          </button>
+        `
+        )
+        .join('');
+    };
+
+    // 5. Render Single Item Row HTML
+    const renderItemRowHtml = (item, showMemberBadge = false, showDayBadge = true) => {
+      const member = state.members.find((m) => m.id === item.memberId);
+      const mColor = getMemberColor(member?.colorId);
+      const catMeta = getCategoryMeta(item.category);
+      const isArrival = Boolean(item.buyOnArrival);
+
+      return `
+        <div class="group flex items-start sm:items-center justify-between gap-3 p-3 rounded-xl border transition-all ${
+          item.packed
+            ? 'bg-slate-50/80 border-slate-200/70 opacity-75'
+            : isArrival
+              ? 'bg-white border-orange-200/90 hover:border-orange-400 hover:shadow-sm'
+              : 'bg-white border-slate-200 hover:border-teal-300 hover:shadow-sm'
+        }">
+          <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+            <button
+              type="button"
+              data-action="toggle-packed"
+              data-item-id="${escapeHtml(item.id)}"
+              aria-label="${item.packed ? (isArrival ? 'Mark unbought' : 'Mark unpacked') : isArrival ? 'Mark bought' : 'Mark packed'}"
+              class="mt-0.5 sm:mt-0 flex-shrink-0 w-6 h-6 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                item.packed
+                  ? isArrival
+                    ? 'bg-orange-600 text-white shadow-sm'
+                    : 'bg-teal-600 text-white shadow-sm'
+                  : isArrival
+                    ? 'border-2 border-orange-300 text-transparent hover:border-orange-500 bg-white'
+                    : 'border-2 border-slate-300 text-transparent hover:border-teal-500 bg-white'
+              }"
+            >${ICONS.check}</button>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  data-action="toggle-packed"
+                  data-item-id="${escapeHtml(item.id)}"
+                  class="font-medium cursor-pointer select-none text-sm sm:text-base ${
+                    item.packed ? 'line-through text-slate-400' : 'text-slate-800'
+                  }"
+                >${escapeHtml(item.name)}</span>
+
+                ${
+                  item.quantity > 1
+                    ? `<span class="px-2 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800">&times;${item.quantity}</span>`
+                    : ''
+                }
+
+                ${
+                  showMemberBadge && member
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${mColor.bg} ${mColor.text}">
+                        <span>${escapeHtml(member.avatar)}</span>
+                        <span>${escapeHtml(member.name)}</span>
+                      </span>`
+                    : ''
+                }
+
+                ${
+                  showDayBadge
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${
+                        isArrival
+                          ? 'bg-orange-50 text-orange-800 border border-orange-200'
+                          : item.day === null
+                            ? 'bg-slate-100 text-slate-600'
+                            : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                      }">
+                        ${
+                          isArrival
+                            ? `${ICONS.shoppingCartSm}<span>Buy on Arrival</span>`
+                            : item.day === null
+                              ? `${ICONS.luggage}<span>General Trip</span>`
+                              : `${ICONS.calendar}<span>Day ${item.day}${
+                                  state.trip.dayPlans[item.day] ? `: ${escapeHtml(state.trip.dayPlans[item.day])}` : ''
+                                }</span>`
+                        }
+                      </span>`
+                    : ''
+                }
+
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs border ${catMeta.color}">
+                  ${catMeta.icon}
+                  <span>${escapeHtml(catMeta.label)}</span>
+                </span>
+              </div>
+              ${
+                item.notes
+                  ? `<p class="text-xs text-slate-500 mt-1 italic">Note: ${escapeHtml(item.notes)}</p>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex-shrink-0">
+            <button
+              type="button"
+              data-action="open-copy-item"
+              data-item-id="${escapeHtml(item.id)}"
+              title="Copy to other members or days"
+              class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
+            >${ICONS.copy}</button>
+            <button
+              type="button"
+              data-action="open-edit-item"
+              data-item-id="${escapeHtml(item.id)}"
+              title="Edit item"
+              class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-colors cursor-pointer"
+            >${ICONS.edit}</button>
+            <button
+              type="button"
+              data-action="delete-item"
+              data-item-id="${escapeHtml(item.id)}"
+              title="Delete item"
+              class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+            >${ICONS.trash}</button>
+          </div>
+        </div>
+      `;
+    };
+
+    // 6. Render Active Packing View (Right Column)
+    const renderActivePackingView = () => {
+      const container = document.getElementById('active-view-column');
+      const filteredItems = getFilteredItems();
+
+      // VIEW A: BY FAMILY MEMBER
+      if (state.activeView === 'by-member') {
+        let dayPills = `
+          <button type="button" data-action="filter-day" data-day="all" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+            state.selectedDayFilter === 'all'
+              ? 'bg-slate-800 text-white'
+              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+          }">All Items</button>
+          <button type="button" data-action="filter-day" data-day="general" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+            state.selectedDayFilter === 'general'
+              ? 'bg-slate-800 text-white'
+              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+          }">General Trip Only</button>
+          <button type="button" data-action="filter-day" data-day="arrival" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition inline-flex items-center gap-1 cursor-pointer ${
+            state.selectedDayFilter === 'arrival'
+              ? 'bg-orange-600 text-white'
+              : 'bg-orange-50 text-orange-800 border border-orange-200 hover:bg-orange-100'
+          }">${ICONS.shoppingCartSm}<span>Buy on Arrival</span></button>
+        `;
+
+        for (let d = 1; d <= state.trip.days; d++) {
+          const dDate = formatDayDate(state.trip.startDate, d);
+          const shortWeekday = dDate ? dDate.split(',')[0] : '';
+          dayPills += `
+            <button type="button" data-action="filter-day" data-day="${d}" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+              String(state.selectedDayFilter) === String(d)
+                ? 'bg-indigo-600 text-white'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            }">Day ${d}${shortWeekday ? ` &bull; ${escapeHtml(shortWeekday)}` : ''}</button>
+          `;
+        }
+
+        const visibleMembers = state.members.filter(
+          (m) => state.selectedMemberFilter === 'all' || m.id === state.selectedMemberFilter
+        );
+
+        const memberCards = visibleMembers
+          .map((member) => {
+            const mColor = getMemberColor(member.colorId);
+            const allSuitcaseForMember = state.items.filter((i) => i.memberId === member.id && !i.buyOnArrival);
+            const allArrivalForMember = state.items.filter((i) => i.memberId === member.id && Boolean(i.buyOnArrival));
+            const total = allSuitcaseForMember.length;
+            const packed = allSuitcaseForMember.filter((i) => i.packed).length;
+            const percent = total === 0 ? 0 : Math.round((packed / total) * 100);
+
+            const memberItems = filteredItems.filter((i) => i.memberId === member.id);
+            const generalItems = memberItems.filter((i) => !i.buyOnArrival && i.day === null);
+            const arrivalItems = memberItems.filter((i) => Boolean(i.buyOnArrival));
+
+            let bodyHtml = '';
+            if (memberItems.length === 0) {
+              bodyHtml = `<p class="text-sm text-slate-400 italic text-center py-4">No items match current filters for ${escapeHtml(member.name)}.</p>`;
+            } else {
+              if (generalItems.length > 0) {
+                bodyHtml += `
+                  <div class="space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                      <span class="text-teal-600">${ICONS.luggage}</span>
+                      <span>General Trip Essentials (${generalItems.length})</span>
+                    </h4>
+                    <div class="space-y-2">
+                      ${generalItems.map((it) => renderItemRowHtml(it, false, false)).join('')}
+                    </div>
+                  </div>
+                `;
+              }
+
+              for (let d = 1; d <= state.trip.days; d++) {
+                const daySpecific = memberItems.filter((i) => !i.buyOnArrival && i.day === d);
+                if (daySpecific.length === 0) continue;
+                const dDate = formatDayDate(state.trip.startDate, d);
+                const plan = state.trip.dayPlans[d];
+                bodyHtml += `
+                  <div class="space-y-2 pt-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+                      ${ICONS.calendar}
+                      <span>Day ${d}${dDate ? ` &bull; ${escapeHtml(dDate)}` : ''}${plan ? ` &mdash; ${escapeHtml(plan)}` : ''}</span>
+                    </h4>
+                    <div class="space-y-2">
+                      ${daySpecific.map((it) => renderItemRowHtml(it, false, false)).join('')}
+                    </div>
+                  </div>
+                `;
+              }
+
+              if (arrivalItems.length > 0) {
+                bodyHtml += `
+                  <div class="space-y-2 pt-3 border-t border-dashed border-orange-200">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-orange-700 flex items-center gap-1.5">
+                      ${ICONS.shoppingCartSm}
+                      <span>Buy on Arrival — Don't Pack in Suitcase (${arrivalItems.length})</span>
+                    </h4>
+                    <div class="space-y-2">
+                      ${arrivalItems.map((it) => renderItemRowHtml(it, false, false)).join('')}
+                    </div>
+                  </div>
+                `;
+              }
+            }
+
+            return `
+              <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+                <div class="px-5 py-4 border-b ${mColor.bg} ${mColor.border} flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="text-2xl">${escapeHtml(member.avatar)}</span>
+                    <div>
+                      <h3 class="font-bold text-lg ${mColor.text}">${escapeHtml(member.name)}</h3>
+                      <p class="text-xs text-slate-600 font-medium">
+                        ${packed} of ${total} suitcase items packed (${percent}%)${
+                          allArrivalForMember.length > 0
+                            ? ` &bull; ${allArrivalForMember.filter((i) => i.packed).length}/${allArrivalForMember.length} arrival items bought`
+                            : ''
+                        }
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      data-action="quick-target-member-arrival"
+                      data-member-id="${escapeHtml(member.id)}"
+                      class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 font-semibold text-xs shadow-sm transition cursor-pointer"
+                    >+ Buy on Arrival</button>
+                    <button
+                      type="button"
+                      data-action="quick-target-member"
+                      data-member-id="${escapeHtml(member.id)}"
+                      class="px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white text-slate-800 font-semibold text-xs shadow-sm transition cursor-pointer"
+                    >+ Pack for ${escapeHtml(member.name.split(' ')[0])}</button>
+                  </div>
+                </div>
+                <div class="p-5 space-y-5">${bodyHtml}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1">${dayPills}</div>
+          <div class="space-y-6">${memberCards}</div>
+        `;
+        return;
+      }
+
+      // VIEW B: DAY-BY-DAY TIMELINE & EXCURSION PLANNER
+      if (state.activeView === 'by-day') {
+        const generalPool = filteredItems.filter((i) => !i.buyOnArrival && i.day === null);
+        const arrivalPool = filteredItems.filter((i) => Boolean(i.buyOnArrival));
+
+        let html = `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-teal-700">${ICONS.luggage}</span>
+                <div>
+                  <h3 class="font-bold text-base text-slate-800">General Trip Packing (Non-Day-Specific)</h3>
+                  <p class="text-xs text-slate-500">Toiletries, chargers, documents, pajamas &amp; essentials used all week</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-action="quick-target-scope"
+                data-scope="general"
+                class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 cursor-pointer"
+              >+ Add General Item</button>
+            </div>
+            <div class="p-5 space-y-2">
+              ${
+                generalPool.length === 0
+                  ? `<p class="text-sm text-slate-400 italic text-center py-3">No general trip items yet.</p>`
+                  : generalPool.map((it) => renderItemRowHtml(it, true, false)).join('')
+              }
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden">
+            <div class="px-5 py-4 bg-gradient-to-r from-orange-50 to-amber-50/70 border-b border-orange-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-3 flex-1">
+                <div class="w-11 h-11 rounded-xl bg-orange-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                  ${ICONS.shoppingCart}
+                </div>
+                <div class="flex-1">
+                  <h3 class="font-bold text-base text-slate-900">Buy on Arrival (Destination Shopping Run)</h3>
+                  <input
+                    type="text"
+                    data-arrival-store-input="true"
+                    value="${escapeHtml(state.trip.arrivalStoreNote || '')}"
+                    placeholder="Optional store plan (e.g., Target / Costco / Grocery stop after landing)..."
+                    class="mt-1 w-full bg-white/85 focus:bg-white px-2.5 py-1 rounded-lg border border-orange-200 text-xs sm:text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                </div>
+              </div>
+              <button
+                type="button"
+                data-action="quick-target-scope"
+                data-scope="arrival"
+                class="self-start sm:self-center text-xs font-semibold px-3 py-1.5 rounded-xl bg-white text-orange-800 border border-orange-200 hover:bg-orange-50 transition whitespace-nowrap cursor-pointer"
+              >+ Add Arrival Item</button>
+            </div>
+            <div class="p-5 space-y-2">
+              ${
+                arrivalPool.length === 0
+                  ? `<p class="text-sm text-slate-400 italic text-center py-3">No items marked to buy on arrival yet. Great for bulky groceries, water, sunscreen, or diapers!</p>`
+                  : arrivalPool.map((it) => renderItemRowHtml(it, true, false)).join('')
+              }
+            </div>
+          </div>
+        `;
+
+        for (let d = 1; d <= state.trip.days; d++) {
+          const dayItems = filteredItems.filter((i) => !i.buyOnArrival && i.day === d);
+          const dateStr = formatDayDate(state.trip.startDate, d);
+          const planVal = state.trip.dayPlans[d] || '';
+
+          html += `
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+              <div class="px-5 py-4 bg-gradient-to-r from-indigo-50/90 to-teal-50/60 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1">
+                  <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex flex-col items-center justify-center flex-shrink-0 shadow-sm">
+                    <span class="text-[10px] uppercase font-bold leading-none">Day</span>
+                    <span class="text-lg font-extrabold leading-tight">${d}</span>
+                  </div>
+                  <div class="flex-1">
+                    <div class="font-bold text-slate-800 text-base">
+                      Day ${d}${dateStr ? ` &bull; ${escapeHtml(dateStr)}` : ''}
+                    </div>
+                    <input
+                      type="text"
+                      data-day-plan-input="${d}"
+                      value="${escapeHtml(planVal)}"
+                      placeholder="Label day's plan (e.g., Beach Day, Theme Park, Hiking)..."
+                      class="mt-1 w-full bg-white/80 focus:bg-white px-2.5 py-1 rounded-lg border border-slate-200/90 text-xs sm:text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-action="quick-target-scope"
+                  data-scope="${d}"
+                  class="self-start sm:self-center text-xs font-semibold px-3 py-1.5 rounded-xl bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50 transition whitespace-nowrap cursor-pointer"
+                >+ Add Day ${d} Item</button>
+              </div>
+              <div class="p-5 space-y-2">
+                ${
+                  dayItems.length === 0
+                    ? `<p class="text-sm text-slate-400 italic text-center py-3">No specific outfits or gear assigned to Day ${d} yet.</p>`
+                    : dayItems.map((it) => renderItemRowHtml(it, true, false)).join('')
+                }
+              </div>
+            </div>
+          `;
+        }
+
+        container.innerHTML = html;
+        return;
+      }
+
+      // VIEW B2: DEDICATED BUY ON ARRIVAL SHOPPING LIST TAB
+      if (state.activeView === 'arrival') {
+        const arrivalPool = filteredItems.filter((i) => Boolean(i.buyOnArrival));
+        const allArrival = state.items.filter((i) => Boolean(i.buyOnArrival));
+        const boughtCount = allArrival.filter((i) => i.packed).length;
+
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden">
+            <div class="px-5 py-5 bg-gradient-to-r from-orange-50 via-amber-50/80 to-orange-50/50 border-b border-orange-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-orange-600 text-white flex items-center justify-center shadow-sm">
+                    ${ICONS.shoppingCart}
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-lg text-slate-900">Buy on Arrival — Destination Shopping List</h3>
+                    <p class="text-xs text-slate-600">
+                      Save suitcase space by listing groceries, liquids, diapers, and bulky gear to pick up once you arrive.
+                    </p>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-orange-100 border border-orange-200 text-orange-900 text-xs font-bold">
+                  ${boughtCount} / ${allArrival.length} Purchased
+                </span>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-orange-800 mb-1">
+                  Planned Grocery / Store Stop
+                </label>
+                <input
+                  type="text"
+                  data-arrival-store-input="true"
+                  value="${escapeHtml(state.trip.arrivalStoreNote || '')}"
+                  placeholder="e.g., Target / Costco / Walmart pickup near airport or resort..."
+                  class="w-full bg-white px-3 py-2 rounded-xl border border-orange-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                />
+              </div>
+            </div>
+
+            <div class="p-5 space-y-2.5">
+              ${
+                arrivalPool.length === 0
+                  ? `<div class="text-center py-8 space-y-2">
+                      <p class="text-slate-600 font-medium text-sm">Your Buy on Arrival shopping list is empty.</p>
+                      <p class="text-xs text-slate-400">Use the form or Quick-Add Shopping Ideas on the left to add items you'll buy after landing.</p>
+                    </div>`
+                  : arrivalPool.map((it) => renderItemRowHtml(it, true, false)).join('')
+              }
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // VIEW C: MASTER CATEGORY LIST
+      if (state.activeView === 'master') {
+        if (filteredItems.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+              <p class="text-slate-600 font-medium">No packing items found.</p>
+              <p class="text-xs text-slate-400 mt-1">Use the form on the left to add items or adjust your filters.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = CATEGORIES.map((cat) => {
+          const catItems = filteredItems.filter((i) => i.category === cat.id);
+          if (catItems.length === 0) return '';
+          const packedCount = catItems.filter((i) => i.packed).length;
+
+          return `
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+              <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="p-1.5 rounded-lg border ${cat.color}">${cat.icon}</span>
+                  <h3 class="font-bold text-slate-800">${escapeHtml(cat.label)}</h3>
+                  <span class="text-xs font-semibold text-slate-500">(${packedCount}/${catItems.length} packed)</span>
+                </div>
+              </div>
+              <div class="p-5 space-y-2">
+                ${catItems.map((it) => renderItemRowHtml(it, true, true)).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    };
+
+    // 7. Build Printable Checklist HTML (Shared between Live Paper Preview & Print/PDF Root)
+    const buildPrintableChecklistHtml = () => {
+      const {
+        trip,
+        members,
+        items,
+        printLayout,
+        printFilterMember,
+        printShowPacked,
+        printShowArrival,
+        printPageBreakPerSection
+      } = state;
+
+      const visibleMembers =
+        printFilterMember === 'all' ? members : members.filter((m) => m.id === printFilterMember);
+
+      const visibleItems = items.filter((it) => {
+        if (printFilterMember !== 'all' && it.memberId !== printFilterMember) return false;
+        if (!printShowPacked && it.packed) return false;
+        if (!printShowArrival && it.buyOnArrival && printLayout !== 'arrival-only') return false;
+        if (printLayout === 'arrival-only' && !it.buyOnArrival) return false;
+        return true;
+      });
+
+      const startFormatted = formatDayDate(trip.startDate, 1);
+      const endFormatted = formatDayDate(trip.startDate, trip.days);
+
+      const renderPrintLine = (item, showMember) => {
+        const member = members.find((m) => m.id === item.memberId);
+        return `
+          <div class="flex items-start gap-2.5 text-sm py-0.5">
+            <span class="mt-0.5 w-4 h-4 rounded-sm border border-slate-800 flex items-center justify-center flex-shrink-0 ${
+              item.packed ? 'bg-slate-800 text-white' : 'bg-white'
+            }">
+              ${item.packed ? ICONS.checkSm : ''}
+            </span>
+            <div class="min-w-0 flex-1 leading-snug">
+              <span class="${item.packed ? 'line-through text-slate-500' : 'font-medium text-slate-900'}">
+                ${escapeHtml(item.name)}
+              </span>
+              ${item.quantity > 1 ? `<span class="ml-1.5 text-xs font-bold text-slate-700">(&times;${item.quantity})</span>` : ''}
+              ${
+                showMember && member
+                  ? `<span class="ml-1.5 text-xs text-slate-600 font-semibold">[${escapeHtml(member.name.split(' ')[0])}]</span>`
+                  : ''
+              }
+              <span class="ml-1.5 text-[11px] text-slate-400">&bull; ${escapeHtml(item.category)}</span>
+              ${item.notes ? `<div class="text-xs text-slate-500 italic">${escapeHtml(item.notes)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      };
+
+      let sectionsHtml = '';
+
+      if (printLayout === 'arrival-only') {
+        const arrivalItems = visibleItems.filter((i) => Boolean(i.buyOnArrival));
+        sectionsHtml = `
+          <div class="print-avoid-break">
+            <div class="flex flex-wrap items-baseline justify-between border-b border-slate-400 pb-2 mb-3 gap-2">
+              <h2 class="text-xl font-bold text-slate-900">Buy on Arrival — Destination Shopping List</h2>
+              ${
+                trip.arrivalStoreNote
+                  ? `<span class="text-xs font-semibold text-slate-600">Store Stop: ${escapeHtml(trip.arrivalStoreNote)}</span>`
+                  : ''
+              }
+            </div>
+            ${
+              arrivalItems.length === 0
+                ? `<p class="text-sm text-slate-400 italic">No Buy on Arrival items listed.</p>`
+                : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">${arrivalItems
+                    .map((it) => renderPrintLine(it, true))
+                    .join('')}</div>`
+            }
+          </div>
+        `;
+      } else if (printLayout === 'by-member') {
+        sectionsHtml = visibleMembers
+          .map((member, idx) => {
+            const mItems = visibleItems.filter((i) => i.memberId === member.id);
+            const suitcaseItems = mItems.filter((i) => !i.buyOnArrival);
+            const generalItems = suitcaseItems.filter((i) => i.day === null);
+            const arrivalItems = mItems.filter((i) => Boolean(i.buyOnArrival));
+            const packedCount = suitcaseItems.filter((i) => i.packed).length;
+
+            let inner = '';
+            if (mItems.length === 0) {
+              inner = `<p class="text-sm text-slate-400 italic">No items listed for ${escapeHtml(member.name)}.</p>`;
+            } else {
+              if (generalItems.length > 0) {
+                inner += `
+                  <div class="print-avoid-break">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 bg-slate-100 px-3 py-1.5 rounded-md mb-2.5">
+                      General Trip Essentials (All Week)
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 px-1">
+                      ${generalItems.map((it) => renderPrintLine(it, false)).join('')}
+                    </div>
+                  </div>
+                `;
+              }
+
+              for (let d = 1; d <= trip.days; d++) {
+                const dItems = suitcaseItems.filter((i) => i.day === d);
+                if (dItems.length === 0) continue;
+                const dDate = formatDayDate(trip.startDate, d);
+                const dPlan = trip.dayPlans[d];
+                inner += `
+                  <div class="print-avoid-break">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 bg-slate-100 px-3 py-1.5 rounded-md mb-2.5">
+                      Day ${d}${dDate ? ` &bull; ${escapeHtml(dDate)}` : ''}${dPlan ? ` &mdash; ${escapeHtml(dPlan)}` : ''}
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 px-1">
+                      ${dItems.map((it) => renderPrintLine(it, false)).join('')}
+                    </div>
+                  </div>
+                `;
+              }
+
+              if (arrivalItems.length > 0) {
+                inner += `
+                  <div class="print-avoid-break">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 bg-slate-100 border-l-4 border-slate-700 px-3 py-1.5 rounded-r-md mb-2.5">
+                      Buy on Arrival — Shop at Destination${
+                        member.isShared && trip.arrivalStoreNote ? ` (${escapeHtml(trip.arrivalStoreNote)})` : ''
+                      }
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 px-1">
+                      ${arrivalItems.map((it) => renderPrintLine(it, false)).join('')}
+                    </div>
+                  </div>
+                `;
+              }
+            }
+
+            return `
+              <div class="${idx > 0 && printPageBreakPerSection ? 'print-page-break pt-4' : ''}">
+                <div class="flex items-center justify-between border-b border-slate-400 pb-2 mb-4">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">${escapeHtml(member.avatar)}</span>
+                    <h2 class="text-xl font-bold text-slate-900">${escapeHtml(member.name)}</h2>
+                  </div>
+                  <span class="text-xs font-semibold text-slate-600 border border-slate-300 rounded-md px-2.5 py-1">
+                    ${packedCount} / ${suitcaseItems.length} Packed${
+                      arrivalItems.length > 0 ? ` &bull; ${arrivalItems.length} Buy on Arrival` : ''
+                    }
+                  </span>
+                </div>
+                <div class="space-y-5">${inner}</div>
+              </div>
+            `;
+          })
+          .join('');
+      } else {
+        // Group By Day Timeline
+        const generalItems = visibleItems.filter((i) => !i.buyOnArrival && i.day === null);
+        const arrivalItems = visibleItems.filter((i) => Boolean(i.buyOnArrival));
+
+        sectionsHtml += `
+          <div class="print-avoid-break">
+            <h2 class="text-lg font-bold text-slate-900 border-b border-slate-400 pb-1.5 mb-3">
+              General Trip Essentials (Entire Trip)
+            </h2>
+            ${
+              generalItems.length === 0
+                ? `<p class="text-sm text-slate-400 italic">No general items.</p>`
+                : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">${generalItems
+                    .map((it) => renderPrintLine(it, true))
+                    .join('')}</div>`
+            }
+          </div>
+        `;
+
+        if (printShowArrival && arrivalItems.length > 0) {
+          sectionsHtml += `
+            <div class="print-avoid-break">
+              <div class="flex flex-wrap items-baseline justify-between border-b border-slate-400 pb-1.5 mb-3 gap-2">
+                <h2 class="text-lg font-bold text-slate-900">
+                  Buy on Arrival — Destination Shopping List
+                </h2>
+                ${
+                  trip.arrivalStoreNote
+                    ? `<span class="text-xs font-semibold text-slate-600">Store Stop: ${escapeHtml(trip.arrivalStoreNote)}</span>`
+                    : ''
+                }
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
+                ${arrivalItems.map((it) => renderPrintLine(it, true)).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        for (let d = 1; d <= trip.days; d++) {
+          const dItems = visibleItems.filter((i) => !i.buyOnArrival && i.day === d);
+          const dDate = formatDayDate(trip.startDate, d);
+          const dPlan = trip.dayPlans[d];
+          sectionsHtml += `
+            <div class="${printPageBreakPerSection ? 'print-page-break pt-4' : 'print-avoid-break'}">
+              <h2 class="text-lg font-bold text-slate-900 border-b border-slate-400 pb-1.5 mb-3">
+                Day ${d}${dDate ? ` &bull; ${escapeHtml(dDate)}` : ''}${dPlan ? ` &mdash; ${escapeHtml(dPlan)}` : ''}
+              </h2>
+              ${
+                dItems.length === 0
+                  ? `<p class="text-sm text-slate-400 italic">No specific items for Day ${d}.</p>`
+                  : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">${dItems
+                      .map((it) => renderPrintLine(it, true))
+                      .join('')}</div>`
+              }
+            </div>
+          `;
+        }
+      }
+
+      return `
+        <div class="text-slate-900 space-y-8">
+          <div class="border-b-2 border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-widest text-slate-500">
+                ${printLayout === 'arrival-only' ? 'Destination Shopping Checklist' : 'Family Vacation Packing Checklist'}
+              </p>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">
+                ${escapeHtml(trip.destination || 'Family Trip')}
+              </h1>
+              <p class="text-sm text-slate-700 mt-1 font-semibold">
+                ${startFormatted && endFormatted ? `${escapeHtml(startFormatted)} &ndash; ${escapeHtml(endFormatted)} &bull; ` : ''}
+                ${trip.days} ${trip.days === 1 ? 'Day' : 'Days'} &bull; ${trip.nights} ${trip.nights === 1 ? 'Night' : 'Nights'}
+              </p>
+            </div>
+            <div class="text-xs text-slate-600 sm:text-right">
+              <div>Total Items Listed: <strong class="text-slate-900">${visibleItems.length}</strong></div>
+              <div>Travelers: <strong class="text-slate-900">${escapeHtml(visibleMembers.map((m) => m.name.split(' ')[0]).join(', '))}</strong></div>
+            </div>
+          </div>
+
+          <div class="space-y-8">${sectionsHtml}</div>
+
+          <div class="print-avoid-break pt-6 border-t border-dashed border-slate-300">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+              Last-Minute Handwritten Additions / Notes
+            </p>
+            <div class="grid grid-cols-2 gap-6">
+              <div class="border-b border-slate-300 h-6"></div>
+              <div class="border-b border-slate-300 h-6"></div>
+              <div class="border-b border-slate-300 h-6"></div>
+              <div class="border-b border-slate-300 h-6"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    };
+
+    // 8. Render Print Preview Workspace & Print-Only Root
+    const renderPrintViews = () => {
+      const checklistHtml = buildPrintableChecklistHtml();
+      document.getElementById('print-only-root').innerHTML = checklistHtml;
+
+      const printWorkspace = document.getElementById('print-preview-workspace');
+      const plannerWorkspace = document.getElementById('planner-workspace');
+
+      if (state.activeView === 'print-preview') {
+        plannerWorkspace.classList.add('hidden');
+        printWorkspace.classList.remove('hidden');
+
+        const memberOptions =
+          `<option value="all" ${state.printFilterMember === 'all' ? 'selected' : ''}>Print Everyone (${state.members.length})</option>` +
+          state.members
+            .map(
+              (m) =>
+                `<option value="${escapeHtml(m.id)}" ${state.printFilterMember === m.id ? 'selected' : ''}>Only ${escapeHtml(m.name)}</option>`
+            )
+            .join('');
+
+        printWorkspace.innerHTML = `
+          <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <span class="text-amber-600">${ICONS.printer}</span>
+                <span>Print &amp; Save as PDF Customization</span>
+              </h2>
+              <p class="text-sm text-slate-600">
+                Choose how your checklists are organized, then click
+                <span class="font-semibold text-slate-800">Print / Save as PDF</span>
+                (select &ldquo;Save as PDF&rdquo; in your browser&rsquo;s destination menu).
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+                <button
+                  type="button"
+                  data-action="set-print-layout"
+                  data-layout="by-member"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    state.printLayout === 'by-member'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }"
+                >Sheet Per Person</button>
+                <button
+                  type="button"
+                  data-action="set-print-layout"
+                  data-layout="by-day"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    state.printLayout === 'by-day'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }"
+                >Group By Day</button>
+                <button
+                  type="button"
+                  data-action="set-print-layout"
+                  data-layout="arrival-only"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    state.printLayout === 'arrival-only'
+                      ? 'bg-white text-orange-800 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }"
+                >Arrival Shopping Only</button>
+              </div>
+
+              <select
+                id="print-member-select"
+                class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700"
+              >${memberOptions}</select>
+
+              ${
+                state.printLayout !== 'arrival-only'
+                  ? `<label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        id="print-pagebreak-checkbox"
+                        ${state.printPageBreakPerSection ? 'checked' : ''}
+                        class="rounded text-teal-600"
+                      />
+                      <span>Page break per section</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        id="print-showarrival-checkbox"
+                        ${state.printShowArrival ? 'checked' : ''}
+                        class="rounded text-orange-600"
+                      />
+                      <span>Include Buy on Arrival</span>
+                    </label>`
+                  : ''
+              }
+
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  id="print-showpacked-checkbox"
+                  ${state.printShowPacked ? 'checked' : ''}
+                  class="rounded text-teal-600"
+                />
+                <span>Include checked items</span>
+              </label>
+
+              <button
+                type="button"
+                data-action="trigger-browser-print"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm shadow-md transition cursor-pointer"
+              >
+                ${ICONS.printer}
+                <span>Print / Save as PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-10 max-w-4xl mx-auto">
+            ${checklistHtml}
+          </div>
+        `;
+      } else {
+        printWorkspace.classList.add('hidden');
+        plannerWorkspace.classList.remove('hidden');
+      }
+    };
+
+    // Master Render Coordinator
+    const renderAll = () => {
+      saveToStorage();
+      renderHeader();
+      renderMembersStrip();
+      renderNavAndFilters();
+      renderAddItemForm();
+      if (state.activeView !== 'print-preview') {
+        renderActivePackingView();
+      }
+      renderPrintViews();
+    };
+
+    // --- Date Range Update Logic ---
+    const applyDateRange = (nextStart, nextEnd, options = {}) => {
+      const { clampItems = true } = options;
+      const prevDays = state.trip.days || 1;
+      const { days, nights } = calculateDaysAndNights(nextStart, nextEnd);
+
+      // Move any departure / flight-home day plan label to the new final day of the trip
+      if (days !== prevDays) {
+        const nextPlans = { ...state.trip.dayPlans };
+        const followedOldFinalDay =
+          prevDays > 1 && String(state.newItemScope) === String(prevDays);
+
+        if (days > prevDays) {
+          if (prevDays > 1 && isDeparturePlanLabel(nextPlans[prevDays])) {
+            const depLabel = nextPlans[prevDays];
+            if (!nextPlans[days] || isDeparturePlanLabel(nextPlans[days])) {
+              nextPlans[days] = depLabel;
+              nextPlans[prevDays] = '';
+              if (followedOldFinalDay) {
+                state.newItemScope = String(days);
+              }
+            }
+          } else if (
+            prevDays === 1 &&
+            /\barrival\b/i.test(nextPlans[1] || '') &&
+            !nextPlans[days]
+          ) {
+            nextPlans[days] = 'Departure Day';
+          }
+        } else if (days < prevDays) {
+          let depLabel = '';
+          for (let d = prevDays; d > days; d--) {
+            if (isDeparturePlanLabel(nextPlans[d])) {
+              if (!depLabel) depLabel = nextPlans[d];
+              if (clampItems) delete nextPlans[d];
+            }
+          }
+          if (
+            depLabel &&
+            days > 1 &&
+            (!nextPlans[days] || isDeparturePlanLabel(nextPlans[days]))
+          ) {
+            nextPlans[days] = depLabel;
+            for (let d = prevDays; d > days; d--) {
+              if (isDeparturePlanLabel(nextPlans[d])) delete nextPlans[d];
+            }
+          }
+        }
+        state.trip.dayPlans = nextPlans;
+      }
+
+      if (clampItems) {
+        const cleanedPlans = { ...state.trip.dayPlans };
+        let rescuedDep = '';
+        Object.keys(cleanedPlans).forEach((k) => {
+          const dayNum = Number(k);
+          if (dayNum > days && isDeparturePlanLabel(cleanedPlans[dayNum])) {
+            if (!rescuedDep) rescuedDep = cleanedPlans[dayNum];
+            delete cleanedPlans[dayNum];
+          }
+        });
+        if (rescuedDep && days > 1 && !cleanedPlans[days]) {
+          cleanedPlans[days] = rescuedDep;
+        }
+        state.trip.dayPlans = cleanedPlans;
+      }
+
+      state.trip.startDate = nextStart;
+      state.trip.endDate = nextEnd;
+      state.trip.days = days;
+      state.trip.nights = nights;
+
+      // Clamp any items assigned to days greater than new day count once committed
+      let movedCount = 0;
+      if (clampItems) {
+        state.items = state.items.map((item) => {
+          if (item.day && item.day > days) {
+            movedCount += 1;
+            return { ...item, day: days };
+          }
+          return item;
+        });
+
+        if (
+          state.selectedDayFilter !== 'all' &&
+          state.selectedDayFilter !== 'general' &&
+          state.selectedDayFilter !== 'arrival' &&
+          Number(state.selectedDayFilter) > days
+        ) {
+          state.selectedDayFilter = 'all';
+        }
+        if (
+          state.newItemScope !== 'general' &&
+          state.newItemScope !== 'arrival' &&
+          Number(state.newItemScope) > days
+        ) {
+          state.newItemScope = String(days);
+        }
+      }
+
+      renderAll();
+      if (movedCount > 0) {
+        showToast(`Moved ${movedCount} item(s) into Day ${days} to fit new dates`);
+      }
+    };
+
+    // --- Modal Builders ---
+    const openModal = (innerHtml) => {
+      const backdrop = document.getElementById('modal-backdrop');
+      document.getElementById('modal-card').innerHTML = innerHtml;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    };
+
+    const closeModal = () => {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+      document.getElementById('modal-card').innerHTML = '';
+    };
+
+    // Member Add/Edit Modal
+    let modalMemberState = { id: null, name: '', avatar: '🧑', colorId: 'teal' };
+    const openMemberModal = (existingMember = null) => {
+      if (existingMember) {
+        modalMemberState = {
+          id: existingMember.id,
+          name: existingMember.name,
+          avatar: existingMember.avatar,
+          colorId: existingMember.colorId
+        };
+      } else {
+        const used = state.members.map((m) => m.colorId);
+        const avail = MEMBER_COLORS.find((c) => !used.includes(c.id) && c.id !== 'slate') || MEMBER_COLORS[0];
+        modalMemberState = { id: null, name: '', avatar: '🧑', colorId: avail.id };
+      }
+      renderMemberModalContent();
+    };
+
+    const renderMemberModalContent = () => {
+      const isEdit = Boolean(modalMemberState.id);
+      openModal(`
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">${isEdit ? 'Edit Family Member' : 'Add Family Member'}</h3>
+            <button type="button" data-action="close-modal" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer">${ICONS.x}</button>
+          </div>
+          <form id="member-modal-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Name / Role</label>
+              <input
+                id="modal-member-name"
+                type="text"
+                required
+                value="${escapeHtml(modalMemberState.name)}"
+                placeholder="e.g., Mom, Leo, Grandma..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Choose Icon</label>
+              <div class="flex flex-wrap gap-2">
+                ${AVATAR_OPTIONS.map(
+                  (av) => `
+                  <button
+                    type="button"
+                    data-action="pick-member-avatar"
+                    data-avatar="${escapeHtml(av)}"
+                    class="w-10 h-10 rounded-xl text-xl flex items-center justify-center border transition cursor-pointer ${
+                      modalMemberState.avatar === av
+                        ? 'border-teal-600 bg-teal-50 ring-2 ring-teal-500'
+                        : 'border-slate-200 hover:bg-slate-50'
+                    }"
+                  >${escapeHtml(av)}</button>
+                `
+                ).join('')}
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Color Tag</label>
+              <div class="flex flex-wrap gap-2">
+                ${MEMBER_COLORS.map(
+                  (c) => `
+                  <button
+                    type="button"
+                    data-action="pick-member-color"
+                    data-color="${c.id}"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${c.bg} ${c.text} ${
+                      modalMemberState.colorId === c.id ? `ring-2 ${c.ring} border-transparent` : c.border
+                    }"
+                  >${escapeHtml(c.name)}</button>
+                `
+                ).join('')}
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer">
+                ${isEdit ? 'Save Changes' : 'Add Member'}
+              </button>
+            </div>
+          </form>
+        </div>
+      `);
+    };
+
+    // Edit Packing Item Modal
+    const openEditItemModal = (item) => {
+      const isArrival = Boolean(item.buyOnArrival);
+      let dayOpts = `<option value="general" ${!isArrival && item.day === null ? 'selected' : ''}>Pack — General Trip</option>`;
+      dayOpts += `<option value="arrival" ${isArrival ? 'selected' : ''}>Buy on Arrival</option>`;
+      for (let d = 1; d <= state.trip.days; d++) {
+        dayOpts += `<option value="${d}" ${!isArrival && item.day === d ? 'selected' : ''}>Pack — Day ${d}</option>`;
+      }
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Edit Packing / Arrival Item</h3>
+            <button type="button" data-action="close-modal" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer">${ICONS.x}</button>
+          </div>
+          <form id="edit-item-modal-form" data-item-id="${escapeHtml(item.id)}" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Item Name</label>
+              <input id="edit-item-name" type="text" required value="${escapeHtml(item.name)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Assigned To</label>
+                <select id="edit-item-member" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  ${state.members
+                    .map(
+                      (m) =>
+                        `<option value="${escapeHtml(m.id)}" ${item.memberId === m.id ? 'selected' : ''}>${escapeHtml(m.avatar)} ${escapeHtml(m.name)}</option>`
+                    )
+                    .join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Pack or Buy on Arrival</label>
+                <select id="edit-item-day" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  ${dayOpts}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="col-span-2">
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Category</label>
+                <select id="edit-item-category" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  ${CATEGORIES.map(
+                    (c) =>
+                      `<option value="${c.id}" ${item.category === c.id ? 'selected' : ''}>${escapeHtml(c.label)}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Quantity</label>
+                <input id="edit-item-qty" type="number" min="1" value="${item.quantity}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-center" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Notes</label>
+              <input id="edit-item-notes" type="text" value="${escapeHtml(item.notes || '')}" placeholder="Optional note..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer">Save Item</button>
+            </div>
+          </form>
+        </div>
+      `);
+    };
+
+    // Copy / Duplicate Item Modal
+    let copyModalState = { item: null, targets: [], scope: 'general' };
+    const openCopyItemModal = (item) => {
+      copyModalState = {
+        item,
+        targets: [item.memberId],
+        scope: item.buyOnArrival ? 'arrival' : item.day ? String(item.day) : 'general'
+      };
+      renderCopyItemModal();
+    };
+
+    const renderCopyItemModal = () => {
+      const { item, targets, scope } = copyModalState;
+      let dayOpts = `<option value="general" ${scope === 'general' ? 'selected' : ''}>Pack — General Trip</option>`;
+      dayOpts += `<option value="arrival" ${scope === 'arrival' ? 'selected' : ''}>Buy on Arrival</option>`;
+      for (let d = 1; d <= state.trip.days; d++) {
+        const plan = state.trip.dayPlans[d];
+        dayOpts += `<option value="${d}" ${String(scope) === String(d) ? 'selected' : ''}>Pack — Day ${d}${plan ? ` (${escapeHtml(plan)})` : ''}</option>`;
+      }
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Copy Item</h3>
+            <button type="button" data-action="close-modal" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer">${ICONS.x}</button>
+          </div>
+          <p class="text-sm text-slate-600">
+            Copy <span class="font-bold text-slate-900">&ldquo;${escapeHtml(item.name)}&rdquo;</span> to other family members or another day:
+          </p>
+          <form id="copy-item-modal-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Select Target Family Member(s)</label>
+              <div class="flex flex-wrap gap-1.5">
+                ${state.members
+                  .map((m) => {
+                    const checked = targets.includes(m.id);
+                    return `
+                      <button
+                        type="button"
+                        data-action="toggle-copy-target"
+                        data-member-id="${escapeHtml(m.id)}"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                          checked
+                            ? 'bg-teal-700 text-white border-teal-700'
+                            : 'bg-slate-50 text-slate-700 border-slate-200'
+                        }"
+                      >${escapeHtml(m.avatar)} ${escapeHtml(m.name)}</button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Target Day / Scope</label>
+              <select id="copy-item-scope" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                ${dayOpts}
+              </select>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+              <button
+                type="submit"
+                ${targets.length === 0 ? 'disabled' : ''}
+                class="px-5 py-2 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white cursor-pointer"
+              >Create ${targets.length} ${targets.length === 1 ? 'Copy' : 'Copies'}</button>
+            </div>
+          </form>
+        </div>
+      `);
+    };
+
+    // Reset / Load Sample Modal
+    const openResetModal = () => {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Start Fresh or Load Sample</h3>
+            <button type="button" data-action="close-modal" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer">${ICONS.x}</button>
+          </div>
+          <p class="text-sm text-slate-600">
+            Would you like to clear the current list to start a brand-new blank trip, or reload the 6-day / 5-night sample family vacation?
+          </p>
+          <button
+            type="button"
+            data-action="backup-before-reset"
+            class="w-full py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            ${ICONS.download}
+            <span>Download Backup of Current Trip First</span>
+          </button>
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button
+              type="button"
+              data-action="confirm-blank-trip"
+              class="flex-1 px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm cursor-pointer"
+            >Start Blank Trip</button>
+            <button
+              type="button"
+              data-action="confirm-sample-trip"
+              class="flex-1 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm cursor-pointer"
+            >Load Sample Trip</button>
+          </div>
+        </div>
+      `);
+    };
+
+    // --- Initialize Static Icons & Event Listeners ---
+    window.addEventListener('DOMContentLoaded', () => {
+      // Populate static icons
+      document.getElementById('header-sun-icon').innerHTML = ICONS.sun;
+      document.getElementById('header-pin-icon').innerHTML = ICONS.pin;
+      document.getElementById('header-print-icon').innerHTML = ICONS.printer;
+      document.getElementById('header-download-icon').innerHTML = ICONS.download;
+      document.getElementById('header-upload-icon').innerHTML = ICONS.upload;
+      document.getElementById('open-reset-modal-btn').innerHTML = ICONS.rotateCcw;
+      document.getElementById('members-section-icon').innerHTML = ICONS.users;
+      document.getElementById('add-member-btn').innerHTML = `${ICONS.userPlus}<span>Add Family Member</span>`;
+      document.getElementById('form-plus-icon').innerHTML = ICONS.plus;
+      document.getElementById('quick-sparkles-icon').innerHTML = ICONS.sparkles;
+
+      // Populate Category Select in Add Item Form
+      document.getElementById('new-item-category').innerHTML = CATEGORIES.map(
+        (c) => `<option value="${c.id}">${escapeHtml(c.label)}</option>`
+      ).join('');
+
+      // Header Destination Live Input
+      document.getElementById('trip-destination-input').addEventListener('input', (e) => {
+        state.trip.destination = e.target.value;
+        saveToStorage();
+        renderPrintViews();
+      });
+
+      const isValidCompleteDate = (val) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) return false;
+        const year = Number(val.slice(0, 4));
+        if (year < 2000 || year > 2100) return false;
+        const parsed = parseLocalDate(val);
+        return Boolean(parsed && !Number.isNaN(parsed.getTime()));
+      };
+
+      // Start & End Date Pickers (live update on input + final validation on change)
+      const startDateEl = document.getElementById('trip-start-date');
+      const endDateEl = document.getElementById('trip-end-date');
+
+      startDateEl.addEventListener('input', (e) => {
+        const newStart = e.target.value;
+        if (!isValidCompleteDate(newStart) || !isValidCompleteDate(state.trip.endDate)) return;
+        if (newStart > state.trip.endDate) return;
+        const { days } = calculateDaysAndNights(newStart, state.trip.endDate);
+        if (days >= 1 && days <= 366) {
+          applyDateRange(newStart, state.trip.endDate, { clampItems: false });
+        }
+      });
+
+      startDateEl.addEventListener('change', (e) => {
+        const newStart = e.target.value;
+        if (!isValidCompleteDate(newStart)) return;
+        let nextEnd = state.trip.endDate;
+        if (!isValidCompleteDate(nextEnd) || newStart > nextEnd) {
+          nextEnd = addDaysToDateStr(newStart, state.trip.nights || 0);
+          endDateEl.value = nextEnd;
+        }
+        applyDateRange(newStart, nextEnd, { clampItems: true });
+      });
+
+      endDateEl.addEventListener('input', (e) => {
+        const newEnd = e.target.value;
+        if (!isValidCompleteDate(newEnd) || !isValidCompleteDate(state.trip.startDate)) return;
+        if (newEnd < state.trip.startDate) return;
+        const { days } = calculateDaysAndNights(state.trip.startDate, newEnd);
+        if (days >= 1 && days <= 366) {
+          applyDateRange(state.trip.startDate, newEnd, { clampItems: false });
+        }
+      });
+
+      endDateEl.addEventListener('change', (e) => {
+        const newEnd = e.target.value;
+        if (!isValidCompleteDate(newEnd)) return;
+        const safeEnd =
+          state.trip.startDate && newEnd < state.trip.startDate ? state.trip.startDate : newEnd;
+        if (endDateEl.value !== safeEnd) {
+          endDateEl.value = safeEnd;
+        }
+        applyDateRange(state.trip.startDate || safeEnd, safeEnd, { clampItems: true });
+      });
+
+      // Header Buttons
+      document.getElementById('header-print-btn').addEventListener('click', () => {
+        state.activeView = state.activeView === 'print-preview' ? 'by-member' : 'print-preview';
+        renderAll();
+      });
+
+      document.getElementById('save-trip-file-btn').addEventListener('click', exportTripToFile);
+
+      const loadFileInput = document.getElementById('load-trip-file-input');
+      document.getElementById('load-trip-file-btn').addEventListener('click', () => {
+        loadFileInput.value = '';
+        loadFileInput.click();
+      });
+      loadFileInput.addEventListener('change', (e) => {
+        const selectedFile = e.target.files && e.target.files[0];
+        if (selectedFile) importTripFromFile(selectedFile);
+      });
+
+      document.getElementById('open-reset-modal-btn').addEventListener('click', openResetModal);
+      document.getElementById('add-member-btn').addEventListener('click', () => openMemberModal(null));
+
+      // Search & Hide Packed Filters
+      document.getElementById('search-items-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderNavAndFilters();
+        renderActivePackingView();
+      });
+
+      document.getElementById('hide-packed-checkbox').addEventListener('change', (e) => {
+        state.hidePacked = e.target.checked;
+        renderActivePackingView();
+      });
+
+      document.getElementById('clear-filters-btn').addEventListener('click', () => {
+        state.selectedMemberFilter = 'all';
+        state.selectedDayFilter = 'all';
+        state.searchQuery = '';
+        document.getElementById('search-items-input').value = '';
+        renderAll();
+      });
+
+      // Add Item Form Interactions
+      document.getElementById('toggle-multi-assign-btn').addEventListener('click', () => {
+        state.showMultiAssign = !state.showMultiAssign;
+        if (!state.showMultiAssign && state.newItemMemberTargets.length > 1) {
+          state.newItemMemberTargets = [state.newItemMemberTargets[0]];
+        }
+        renderAddItemForm();
+      });
+
+      document.getElementById('new-item-scope').addEventListener('change', (e) => {
+        state.newItemScope = e.target.value;
+        if (state.newItemScope === 'arrival') {
+          document.getElementById('new-item-category').value = 'Groceries';
+        }
+        renderAddItemForm();
+      });
+
+      document.getElementById('add-item-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById('new-item-name');
+        const qtyEl = document.getElementById('new-item-qty');
+        const catEl = document.getElementById('new-item-category');
+        const notesEl = document.getElementById('new-item-notes');
+
+        const trimmedName = nameEl.value.trim();
+        if (!trimmedName || state.newItemMemberTargets.length === 0) return;
+
+        const isArrival = state.newItemScope === 'arrival';
+        const dayVal =
+          state.newItemScope === 'general' || isArrival ? null : Number(state.newItemScope);
+        const qtyVal = Math.max(1, Number(qtyEl.value) || 1);
+
+        const created = state.newItemMemberTargets.map((mId, idx) => ({
+          id: `item_${Date.now()}_${idx}`,
+          name: trimmedName,
+          memberId: mId,
+          day: dayVal,
+          buyOnArrival: isArrival,
+          category: catEl.value,
+          quantity: qtyVal,
+          packed: false,
+          notes: notesEl.value.trim()
+        }));
+
+        state.items = [...created, ...state.items];
+        nameEl.value = '';
+        qtyEl.value = '1';
+        notesEl.value = '';
+        renderAll();
+        showToast(
+          isArrival
+            ? `Added "${trimmedName}" to Buy on Arrival list`
+            : created.length > 1
+              ? `Added "${trimmedName}" for ${created.length} family members`
+              : `Added "${trimmedName}"`
+        );
+      });
+
+      // Delegated Input Listener for Day Itinerary Plan Inputs, Arrival Store Notes & Modals
+      document.addEventListener('input', (e) => {
+        const dayAttr = e.target.getAttribute('data-day-plan-input');
+        if (dayAttr) {
+          const dayNum = Number(dayAttr);
+          state.trip.dayPlans[dayNum] = e.target.value;
+          saveToStorage();
+          renderAddItemForm();
+          document.getElementById('print-only-root').innerHTML = buildPrintableChecklistHtml();
+        }
+        if (e.target.getAttribute('data-arrival-store-input')) {
+          state.trip.arrivalStoreNote = e.target.value;
+          saveToStorage();
+          document.getElementById('print-only-root').innerHTML = buildPrintableChecklistHtml();
+        }
+        if (e.target.id === 'modal-member-name') {
+          modalMemberState.name = e.target.value;
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        if (e.target.id === 'print-member-select') {
+          state.printFilterMember = e.target.value;
+          renderPrintViews();
+        }
+        if (e.target.id === 'print-pagebreak-checkbox') {
+          state.printPageBreakPerSection = e.target.checked;
+          renderPrintViews();
+        }
+        if (e.target.id === 'print-showpacked-checkbox') {
+          state.printShowPacked = e.target.checked;
+          renderPrintViews();
+        }
+        if (e.target.id === 'print-showarrival-checkbox') {
+          state.printShowArrival = e.target.checked;
+          renderPrintViews();
+        }
+        if (e.target.id === 'copy-item-scope') {
+          copyModalState.scope = e.target.value;
+        }
+      });
+
+      // Delegated Modal Form Submissions
+      document.addEventListener('submit', (e) => {
+        if (e.target.id === 'member-modal-form') {
+          e.preventDefault();
+          const nameVal = document.getElementById('modal-member-name').value.trim();
+          if (!nameVal) return;
+          if (modalMemberState.id) {
+            state.members = state.members.map((m) =>
+              m.id === modalMemberState.id
+                ? { ...m, name: nameVal, avatar: modalMemberState.avatar, colorId: modalMemberState.colorId }
+                : m
+            );
+            showToast(`Updated ${nameVal}`);
+          } else {
+            state.members.push({
+              id: 'm_' + Date.now(),
+              name: nameVal,
+              avatar: modalMemberState.avatar,
+              colorId: modalMemberState.colorId,
+              isShared: false
+            });
+            showToast(`Added ${nameVal} to the trip!`);
+          }
+          closeModal();
+          renderAll();
+        }
+
+        if (e.target.id === 'edit-item-modal-form') {
+          e.preventDefault();
+          const itemId = e.target.getAttribute('data-item-id');
+          const nameVal = document.getElementById('edit-item-name').value.trim();
+          if (!nameVal) return;
+          const memberVal = document.getElementById('edit-item-member').value;
+          const dayRaw = document.getElementById('edit-item-day').value;
+          const catVal = document.getElementById('edit-item-category').value;
+          const qtyVal = Math.max(1, Number(document.getElementById('edit-item-qty').value) || 1);
+          const notesVal = document.getElementById('edit-item-notes').value.trim();
+          const isArrival = dayRaw === 'arrival';
+
+          state.items = state.items.map((it) =>
+            it.id === itemId
+              ? {
+                  ...it,
+                  name: nameVal,
+                  memberId: memberVal,
+                  day: dayRaw === 'general' || isArrival ? null : Number(dayRaw),
+                  buyOnArrival: isArrival,
+                  category: catVal,
+                  quantity: qtyVal,
+                  notes: notesVal
+                }
+              : it
+          );
+          closeModal();
+          renderAll();
+          showToast('Item updated');
+        }
+
+        if (e.target.id === 'copy-item-modal-form') {
+          e.preventDefault();
+          const { item, targets, scope } = copyModalState;
+          if (!item || targets.length === 0) return;
+          const isArrival = scope === 'arrival';
+          const dayVal = scope === 'general' || isArrival ? null : Number(scope);
+          const copies = targets.map((mId, idx) => ({
+            ...item,
+            id: `dup_${Date.now()}_${idx}`,
+            memberId: mId,
+            day: dayVal,
+            buyOnArrival: isArrival,
+            packed: false
+          }));
+          state.items = [...copies, ...state.items];
+          closeModal();
+          renderAll();
+          showToast(`Copied "${item.name}" (${copies.length}x)`);
+        }
+      });
+
+      // Delegated Click Handler for All Buttons & Interactive Cards
+      document.addEventListener('click', (e) => {
+        // Close modal if clicking directly on dark backdrop
+        if (e.target.id === 'modal-backdrop') {
+          closeModal();
+          return;
+        }
+
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+
+        const action = btn.getAttribute('data-action');
+
+        if (action === 'close-modal') {
+          closeModal();
+        } else if (action === 'switch-view') {
+          const nextView = btn.getAttribute('data-view');
+          state.activeView = nextView;
+          if (nextView === 'arrival') {
+            state.newItemScope = 'arrival';
+            state.showMultiAssign = false;
+            state.newItemMemberTargets = ['shared'];
+            document.getElementById('new-item-category').value = 'Groceries';
+          }
+          renderAll();
+        } else if (action === 'filter-member') {
+          const mId = btn.getAttribute('data-member-id');
+          if (state.activeView === 'print-preview') state.activeView = 'by-member';
+          state.selectedMemberFilter = state.selectedMemberFilter === mId ? 'all' : mId;
+          renderAll();
+        } else if (action === 'edit-member') {
+          e.stopPropagation();
+          const mId = btn.getAttribute('data-member-id');
+          const found = state.members.find((m) => m.id === mId);
+          if (found) openMemberModal(found);
+        } else if (action === 'delete-member') {
+          e.stopPropagation();
+          const mId = btn.getAttribute('data-member-id');
+          const target = state.members.find((m) => m.id === mId);
+          if (!target || target.isShared) return;
+          state.members = state.members.filter((m) => m.id !== mId);
+          state.items = state.items.filter((it) => it.memberId !== mId);
+          if (state.selectedMemberFilter === mId) state.selectedMemberFilter = 'all';
+          renderAll();
+          showToast(`Removed ${target.name} and their items`);
+        } else if (action === 'pick-member-avatar') {
+          modalMemberState.avatar = btn.getAttribute('data-avatar');
+          renderMemberModalContent();
+        } else if (action === 'pick-member-color') {
+          modalMemberState.colorId = btn.getAttribute('data-color');
+          renderMemberModalContent();
+        } else if (action === 'toggle-form-member') {
+          const mId = btn.getAttribute('data-member-id');
+          if (!state.showMultiAssign) {
+            state.newItemMemberTargets = [mId];
+          } else if (state.newItemMemberTargets.includes(mId)) {
+            if (state.newItemMemberTargets.length > 1) {
+              state.newItemMemberTargets = state.newItemMemberTargets.filter((id) => id !== mId);
+            }
+          } else {
+            state.newItemMemberTargets.push(mId);
+          }
+          renderAddItemForm();
+        } else if (action === 'select-all-individuals') {
+          state.newItemMemberTargets = state.members.filter((m) => !m.isShared).map((m) => m.id);
+          renderAddItemForm();
+        } else if (action === 'quick-add-suggestion') {
+          const sugType = btn.getAttribute('data-sug-type');
+          const list = sugType === 'arrival' ? ARRIVAL_SUGGESTIONS : QUICK_SUGGESTIONS;
+          const sug = list[Number(btn.getAttribute('data-sug-idx'))];
+          if (!sug) return;
+          const isArrival = sug.scope === 'arrival';
+          const targets = isArrival
+            ? state.newItemMemberTargets.length > 0
+              ? state.newItemMemberTargets
+              : ['shared']
+            : state.newItemMemberTargets.length > 0
+              ? state.newItemMemberTargets
+              : [state.members[0]?.id];
+          let dayVal = null;
+          if (!isArrival && sug.scope.startsWith('day-')) {
+            const d = Number(sug.scope.replace('day-', ''));
+            dayVal = d <= state.trip.days ? d : 1;
+          }
+          const created = targets.map((mId, idx) => ({
+            id: `q_${Date.now()}_${idx}`,
+            name: sug.name,
+            memberId: mId,
+            day: dayVal,
+            buyOnArrival: isArrival,
+            category: sug.category,
+            quantity: sug.qty,
+            packed: false,
+            notes: ''
+          }));
+          state.items = [...created, ...state.items];
+          const names = targets
+            .map((id) => state.members.find((m) => m.id === id)?.name.split(' ')[0])
+            .join(', ');
+          renderAll();
+          showToast(
+            isArrival
+              ? `Added "${sug.name}" to Buy on Arrival (${names})`
+              : `Quick-added "${sug.name}" to ${names}`
+          );
+        } else if (action === 'filter-day') {
+          state.selectedDayFilter = btn.getAttribute('data-day');
+          renderNavAndFilters();
+          renderActivePackingView();
+        } else if (action === 'quick-target-member') {
+          const mId = btn.getAttribute('data-member-id');
+          const member = state.members.find((m) => m.id === mId);
+          state.showMultiAssign = false;
+          state.newItemMemberTargets = [mId];
+          if (state.newItemScope === 'arrival') state.newItemScope = 'general';
+          renderAddItemForm();
+          document.getElementById('new-item-name').focus();
+          if (member) showToast(`Form set to pack items for ${member.name}`);
+        } else if (action === 'quick-target-member-arrival') {
+          const mId = btn.getAttribute('data-member-id');
+          const member = state.members.find((m) => m.id === mId);
+          state.showMultiAssign = false;
+          state.newItemMemberTargets = [mId];
+          state.newItemScope = 'arrival';
+          document.getElementById('new-item-category').value = 'Groceries';
+          renderAddItemForm();
+          document.getElementById('new-item-name').focus();
+          if (member) showToast(`Form set to Buy on Arrival for ${member.name}`);
+        } else if (action === 'quick-target-scope') {
+          const sc = btn.getAttribute('data-scope');
+          state.newItemScope = sc;
+          if (sc === 'arrival') {
+            document.getElementById('new-item-category').value = 'Groceries';
+          }
+          renderAddItemForm();
+          document.getElementById('new-item-name').focus();
+          showToast(
+            sc === 'arrival'
+              ? 'Form set to Buy on Arrival'
+              : sc === 'general'
+                ? 'Form set to General Trip'
+                : `Form set to Day ${sc}`
+          );
+        } else if (action === 'toggle-packed') {
+          const itemId = btn.getAttribute('data-item-id');
+          state.items = state.items.map((it) => (it.id === itemId ? { ...it, packed: !it.packed } : it));
+          renderAll();
+        } else if (action === 'delete-item') {
+          const itemId = btn.getAttribute('data-item-id');
+          state.items = state.items.filter((it) => it.id !== itemId);
+          renderAll();
+        } else if (action === 'open-edit-item') {
+          const item = state.items.find((it) => it.id === btn.getAttribute('data-item-id'));
+          if (item) openEditItemModal(item);
+        } else if (action === 'open-copy-item') {
+          const item = state.items.find((it) => it.id === btn.getAttribute('data-item-id'));
+          if (item) openCopyItemModal(item);
+        } else if (action === 'toggle-copy-target') {
+          const mId = btn.getAttribute('data-member-id');
+          if (copyModalState.targets.includes(mId)) {
+            copyModalState.targets = copyModalState.targets.filter((id) => id !== mId);
+          } else {
+            copyModalState.targets.push(mId);
+          }
+          renderCopyItemModal();
+        } else if (action === 'set-print-layout') {
+          state.printLayout = btn.getAttribute('data-layout');
+          renderPrintViews();
+        } else if (action === 'trigger-browser-print') {
+          window.print();
+        } else if (action === 'backup-before-reset') {
+          exportTripToFile();
+        } else if (action === 'confirm-sample-trip') {
+          state.trip = getSampleTrip();
+          state.members = getSampleMembers();
+          state.items = getSampleItems();
+          state.selectedMemberFilter = 'all';
+          state.selectedDayFilter = 'all';
+          closeModal();
+          renderAll();
+          showToast('Loaded sample family vacation!');
+        } else if (action === 'confirm-blank-trip') {
+          const todayStr = toDateInputString(new Date());
+          const endStr = addDaysToDateStr(todayStr, 3);
+          state.trip = {
+            destination: 'Our Family Vacation',
+            startDate: todayStr,
+            endDate: endStr,
+            days: 4,
+            nights: 3,
+            arrivalStoreNote: '',
+            dayPlans: { 1: 'Arrival Day', 2: '', 3: '', 4: 'Departure Day' }
+          };
+          state.members = [
+            { id: 'shared', name: 'Shared Family Gear', avatar: '👨‍👩‍👧‍👦', colorId: 'slate', isShared: true },
+            { id: 'm1', name: 'Parent 1', avatar: '👩', colorId: 'teal', isShared: false },
+            { id: 'm2', name: 'Child 1', avatar: '👦', colorId: 'amber', isShared: false }
+          ];
+          state.items = [];
+          state.selectedMemberFilter = 'all';
+          state.selectedDayFilter = 'all';
+          state.newItemMemberTargets = ['m1'];
+          closeModal();
+          renderAll();
+          showToast('Started a fresh blank packing list');
+        }
+      });
+
+      // Initial Render
+      renderAll();
+    });
+  </script>
+</body>
+</html>
