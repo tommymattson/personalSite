@@ -31,7 +31,6 @@
       background-color: #FAF8F5;
     }
 
-    /* Crisp PDF & Paper Print Stylesheet */
     @media print {
       @page {
         margin: 0.5in;
@@ -86,7 +85,6 @@
                 <span>Family Vacation &amp; Packing Planner</span>
               </div>
 
-              <!-- Calculated Days & Nights Pill -->
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold tracking-wide">
                 <span id="badge-days-text">6 Days</span>
                 <span class="opacity-60">&bull;</span>
@@ -110,7 +108,6 @@
 
           <!-- Start Date, End Date, Calculated Trip Length & Action Buttons -->
           <div class="flex flex-wrap items-center gap-3">
-            <!-- Start Date Picker -->
             <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-3.5 py-2">
               <label for="trip-start-date" class="block text-[11px] uppercase tracking-wider text-teal-100 font-semibold">
                 Start Date
@@ -122,7 +119,6 @@
               />
             </div>
 
-            <!-- End Date Picker -->
             <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-3.5 py-2">
               <label for="trip-end-date" class="block text-[11px] uppercase tracking-wider text-teal-100 font-semibold">
                 End Date
@@ -134,7 +130,6 @@
               />
             </div>
 
-            <!-- Calculated Trip Length Card -->
             <div class="bg-teal-950/40 border border-amber-300/30 rounded-xl px-3.5 py-2 flex items-center gap-2.5">
               <div>
                 <div class="text-[11px] uppercase tracking-wider text-amber-200 font-semibold">
@@ -146,28 +141,6 @@
               </div>
             </div>
 
-            <!-- Print / Export PDF Toggle Button -->
-            <button
-              type="button"
-              id="header-print-btn"
-              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm shadow-lg transition-all cursor-pointer"
-            >
-              <span id="header-print-icon"></span>
-              <span id="header-print-btn-text">Print / Save PDF</span>
-            </button>
-
-            <!-- Save Trip Backup File (.json) -->
-            <button
-              type="button"
-              id="save-trip-file-btn"
-              title="Download a backup file of this trip to reopen later or share with family"
-              class="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
-            >
-              <span id="header-download-icon"></span>
-              <span>Save File</span>
-            </button>
-
-            <!-- Load Trip Backup File (.json) -->
             <button
               type="button"
               id="load-trip-file-btn"
@@ -184,13 +157,129 @@
               class="hidden"
             />
 
-            <!-- Reset / Sample Trip Button -->
+            <!-- Consolidated Share, Print & Save Dropdown -->
+            <div id="share-dropdown-container" class="relative">
+              <button
+                type="button"
+                id="share-menu-btn"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="share-dropdown-menu"
+                title="Share link, copy text, print/save PDF, or save a trip file"
+                class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm transition cursor-pointer shadow-lg"
+              >
+                <span id="header-share-icon" class="text-slate-900"></span>
+                <span>Share</span>
+                <span id="header-share-chevron" class="text-slate-800 flex items-center"></span>
+              </button>
+
+              <div
+                id="share-dropdown-menu"
+                role="menu"
+                class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-white text-slate-800 shadow-xl border border-slate-200 py-1.5 z-40 overflow-hidden"
+              >
+                <button
+                  type="button"
+                  id="share-link-btn"
+                  role="menuitem"
+                  class="w-full px-4 py-2.5 text-left text-xs sm:text-sm hover:bg-teal-50 flex items-start gap-3 transition cursor-pointer"
+                >
+                  <span id="menu-share-link-icon" class="text-teal-700 mt-0.5 flex-shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900">Share Link (#trip=...)</div>
+                    <div class="text-[11px] text-slate-500 leading-snug">Copy link to text or open on another device</div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  id="copy-text-btn"
+                  role="menuitem"
+                  class="w-full px-4 py-2.5 text-left text-xs sm:text-sm hover:bg-teal-50 flex items-start gap-3 transition cursor-pointer"
+                >
+                  <span id="menu-copy-text-icon" class="text-teal-700 mt-0.5 flex-shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900">Copy Text for Messaging</div>
+                    <div class="text-[11px] text-slate-500 leading-snug">Paste checklist into SMS, iMessage, or WhatsApp</div>
+                  </div>
+                </button>
+
+                <div class="my-1 border-t border-slate-100"></div>
+
+                <button
+                  type="button"
+                  id="header-print-btn"
+                  role="menuitem"
+                  class="w-full px-4 py-2.5 text-left text-xs sm:text-sm hover:bg-amber-50 flex items-start gap-3 transition cursor-pointer"
+                >
+                  <span id="menu-print-icon" class="text-amber-700 mt-0.5 flex-shrink-0"></span>
+                  <div class="min-w-0">
+                    <div id="header-print-btn-text" class="font-bold text-slate-900">Print / Save PDF</div>
+                    <div class="text-[11px] text-slate-500 leading-snug">Preview and print or export checklist as PDF</div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  id="save-trip-file-btn"
+                  role="menuitem"
+                  class="w-full px-4 py-2.5 text-left text-xs sm:text-sm hover:bg-slate-50 flex items-start gap-3 transition cursor-pointer"
+                >
+                  <span id="menu-save-file-icon" class="text-slate-600 mt-0.5 flex-shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900">Save Trip File (.json)</div>
+                    <div class="text-[11px] text-slate-500 leading-snug">Download a backup file to reopen later</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="open-help-modal-btn"
+              title="How to use this planner"
+              aria-label="How to use this planner"
+              class="inline-flex items-center gap-1.5 px-3 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              <span id="header-help-icon"></span>
+              <span class="hidden sm:inline">Help</span>
+            </button>
+
             <button
               type="button"
               id="open-reset-modal-btn"
               title="Reset or load sample trip"
               class="p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white transition cursor-pointer"
             ></button>
+          </div>
+        </div>
+
+        <!-- Shared Link Imported Notice Banner -->
+        <div
+          id="shared-link-banner"
+          class="hidden mt-4 px-4 py-3 rounded-xl bg-amber-400/20 border border-amber-300/50 text-amber-50 flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm"
+        >
+          <div class="flex items-center gap-2">
+            <span id="shared-banner-icon" class="text-amber-300 flex-shrink-0"></span>
+            <span id="shared-link-banner-text">
+              Loaded trip from a shared link. Changes auto-save locally in this browser.
+            </span>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button
+              type="button"
+              id="keep-shared-trip-btn"
+              class="px-3 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 font-bold text-xs transition cursor-pointer"
+            >
+              Keep &amp; Dismiss
+            </button>
+            <button
+              type="button"
+              id="revert-shared-trip-btn"
+              class="hidden px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/25 transition cursor-pointer"
+            >
+              Revert Previous Trip
+            </button>
           </div>
         </div>
 
@@ -246,7 +335,6 @@
       <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3">
         <div id="nav-tabs-container" class="flex flex-wrap items-center gap-2"></div>
 
-        <!-- Search & Hide Packed Controls -->
         <div id="filter-controls-bar" class="flex flex-wrap items-center gap-2">
           <input
             id="search-items-input"
@@ -272,7 +360,7 @@
         </div>
       </div>
 
-      <!-- Dynamic Workspace: Either Print Preview OR Planner (Left Form + Right Views) -->
+      <!-- Dynamic Workspace: Print Preview OR Planner -->
       <div id="print-preview-workspace" class="hidden space-y-6"></div>
 
       <div id="planner-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -293,7 +381,6 @@
               </button>
             </div>
 
-            <!-- 1. Who is this for? -->
             <div>
               <label id="who-label" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                 1. Who is this for?
@@ -301,7 +388,6 @@
               <div id="form-member-pills" class="flex flex-wrap gap-1.5"></div>
             </div>
 
-            <!-- 2. Entire Trip, Buy on Arrival, or Specific Day? -->
             <div>
               <label for="new-item-scope" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                 2. Pack or Buy on Arrival?
@@ -312,7 +398,6 @@
               ></select>
             </div>
 
-            <!-- 3. Item Name & Qty -->
             <div class="grid grid-cols-4 gap-2.5">
               <div class="col-span-3">
                 <label for="new-item-name" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
@@ -341,7 +426,6 @@
               </div>
             </div>
 
-            <!-- Category & Optional Note -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label for="new-item-category" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
@@ -372,7 +456,6 @@
             ></button>
           </form>
 
-          <!-- Quick-Add Suggestions Card -->
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5">
             <div class="flex items-center gap-2 mb-2">
               <span id="quick-sparkles-icon" class="text-amber-500"></span>
@@ -437,7 +520,11 @@
       shoppingCart: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>',
       shoppingCartSm: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>',
       download: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
-      upload: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>'
+      upload: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>',
+      share: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>',
+      chevronDown: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+      messageSquare: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+      helpCircle: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>'
     };
 
     // --- Color Palettes & Categories ---
@@ -488,59 +575,59 @@
 
     const AVATAR_OPTIONS = ['👩', '👨', '👦', '👧', '👶', '🧑', '👵', '👴', '🐶', '🎒', '🧳', '👨‍👩‍👧‍👦'];
 
-    // --- Default Sample Data (6 Days • 5 Nights) ---
+    // --- Default Generic Sample Data (6 Days • 5 Nights) ---
     const getSampleTrip = () => ({
-      destination: 'Family Vacation',
+      destination: 'Winter Getaway',
       startDate: '2026-12-19',
       endDate: '2026-12-24',
       days: 6,
       nights: 5,
-      arrivalStoreNote: 'Grocery & essentials stop on the way to the hotel',
+      arrivalStoreNote: 'Grocery, hot cocoa & breakfast stop on the way to the cabin/lodge',
       dayPlans: {
-        1: 'Travel & Check-in',
-        2: 'Pool / Waterfront Day',
-        3: 'Outdoor Sightseeing & Excursion',
-        4: 'Local Exploring & Family Activity',
-        5: 'Nice Dinner Out & Relaxing',
+        1: 'Winter Travel & Check-in',
+        2: 'Snow & Outdoor Play Day',
+        3: 'Mountain / Scenic Sightseeing',
+        4: 'Winter Trail & Cozy Cabin Day',
+        5: 'Holiday Lights & Warm Dinner Out',
         6: 'Pack Up & Travel Home'
       }
     });
 
     const getSampleMembers = () => [
       { id: 'shared', name: 'Shared Family Gear', avatar: '👨‍👩‍👧‍👦', colorId: 'slate', isShared: true },
-      { id: 'm1', name: 'Sarah (Mom)', avatar: '👩', colorId: 'teal', isShared: false },
-      { id: 'm2', name: 'David (Dad)', avatar: '👨', colorId: 'indigo', isShared: false },
+      { id: 'm1', name: 'Alex', avatar: '🧑', colorId: 'teal', isShared: false },
+      { id: 'm2', name: 'Jordan', avatar: '👩', colorId: 'indigo', isShared: false },
       { id: 'm3', name: 'Leo', avatar: '👦', colorId: 'amber', isShared: false },
       { id: 'm4', name: 'Maya', avatar: '👧', colorId: 'rose', isShared: false }
     ];
 
     const getSampleItems = () => [
-      { id: 'i1', name: 'Family Sunscreen', memberId: 'shared', day: null, category: 'Toiletries', quantity: 2, packed: true, notes: 'Pack in checked bag' },
-      { id: 'i2', name: 'First Aid Kit & Basic Medications', memberId: 'shared', day: null, category: 'Misc', quantity: 1, packed: true, notes: '' },
-      { id: 'i3', name: 'Portable Power Bank & Multi-USB Charger', memberId: 'shared', day: null, category: 'Electronics', quantity: 1, packed: false, notes: 'Carry-on' },
-      { id: 'i4', name: 'Collapsible Day Cooler & Towels', memberId: 'shared', day: 2, category: 'Gear', quantity: 1, packed: false, notes: 'For Day 2 outing' },
-      { id: 'i5', name: 'Daypack & Bug Spray', memberId: 'shared', day: 3, category: 'Gear', quantity: 1, packed: false, notes: 'For outdoor excursion' },
-      { id: 'i_arr1', name: 'Bottled Water & Drinks', memberId: 'shared', day: null, buyOnArrival: true, category: 'Groceries', quantity: 1, packed: false, notes: 'First grocery stop' },
-      { id: 'i_arr2', name: 'Fresh Fruit, Granola Bars & Breakfast Snacks', memberId: 'shared', day: null, buyOnArrival: true, category: 'Groceries', quantity: 1, packed: false, notes: 'For hotel room' },
-      { id: 'i_arr3', name: 'Full-Size Sunscreen & Extra Paper Towels', memberId: 'shared', day: null, buyOnArrival: true, category: 'Misc', quantity: 1, packed: false, notes: 'Easier to buy after arriving' },
-      { id: 'i6', name: 'IDs, Boarding Passes & Hotel Confirmations', memberId: 'm1', day: null, category: 'Documents', quantity: 1, packed: true, notes: '' },
-      { id: 'i7', name: 'Toiletry Bag & Skincare', memberId: 'm1', day: null, category: 'Toiletries', quantity: 1, packed: false, notes: '' },
-      { id: 'i8', name: 'Comfy Travel Outfit + Light Cardigan', memberId: 'm1', day: 1, category: 'Clothing', quantity: 1, packed: true, notes: 'Layers for travel day' },
-      { id: 'i9', name: 'Swimsuit, Sun Hat & Coverup', memberId: 'm1', day: 2, category: 'Clothing', quantity: 1, packed: false, notes: '' },
-      { id: 'i10', name: 'Nice Dinner Outfit & Sandals', memberId: 'm1', day: 5, category: 'Clothing', quantity: 1, packed: false, notes: 'Evening dinner out' },
-      { id: 'i11', name: 'Camera, Memory Cards & Charger', memberId: 'm2', day: null, category: 'Electronics', quantity: 1, packed: true, notes: '' },
-      { id: 'i12', name: 'Rental Car Confirmation & Wallet', memberId: 'm2', day: 1, category: 'Documents', quantity: 1, packed: true, notes: '' },
-      { id: 'i13', name: 'Swim Trunks & Sunglasses', memberId: 'm2', day: 2, category: 'Clothing', quantity: 1, packed: false, notes: '' },
-      { id: 'i14', name: 'Quick-Dry Shorts & Walking Shoes', memberId: 'm2', day: 3, category: 'Clothing', quantity: 1, packed: false, notes: 'Comfortable for all-day walking' },
-      { id: 'i15', name: 'Collared Shirt & Chinos', memberId: 'm2', day: 5, category: 'Clothing', quantity: 1, packed: false, notes: 'Evening dinner out' },
-      { id: 'i16', name: 'Handheld Game / Tablet, Headphones & Charger', memberId: 'm3', day: 1, category: 'Electronics', quantity: 1, packed: true, notes: 'For travel day' },
-      { id: 'i17', name: 'Pajamas, Socks & Underwear Set', memberId: 'm3', day: null, category: 'Clothing', quantity: 6, packed: false, notes: '1 extra set just in case' },
-      { id: 'i18', name: 'Swim Trunks, Rashguard & Goggles', memberId: 'm3', day: 2, category: 'Clothing', quantity: 1, packed: false, notes: '' },
-      { id: 'i19', name: 'Comfortable Sneakers / Trail Shoes', memberId: 'm3', day: 3, category: 'Gear', quantity: 1, packed: false, notes: 'For Day 3 excursion' },
-      { id: 'i20', name: 'Favorite Stuffed Animal & Activity Book', memberId: 'm4', day: 1, category: 'Misc', quantity: 1, packed: true, notes: 'Keep in personal backpack' },
-      { id: 'i21', name: 'Toothbrush & Hairbrush', memberId: 'm4', day: null, category: 'Toiletries', quantity: 1, packed: false, notes: '' },
-      { id: 'i22', name: 'Swimsuit & Goggles', memberId: 'm4', day: 2, category: 'Gear', quantity: 1, packed: false, notes: '' },
-      { id: 'i23', name: 'Nice Outfit & Light Sweater', memberId: 'm4', day: 5, category: 'Clothing', quantity: 1, packed: false, notes: 'Evening dinner out' }
+      { id: 'i1', name: 'Winter Lip Balm, Hand Cream & Lotion', memberId: 'shared', day: null, category: 'Toiletries', quantity: 2, packed: true, notes: 'Dry winter air' },
+      { id: 'i2', name: 'First Aid Kit, Cold Medicine & Thermometer', memberId: 'shared', day: null, category: 'Misc', quantity: 1, packed: true, notes: '' },
+      { id: 'i3', name: 'Portable Power Bank & Charging Cables', memberId: 'shared', day: null, category: 'Electronics', quantity: 1, packed: false, notes: 'Cold drains batteries faster' },
+      { id: 'i4', name: 'Extra Mittens, Hand Warmers & Thermos', memberId: 'shared', day: 2, category: 'Gear', quantity: 1, packed: false, notes: 'For outdoor snow/cold day' },
+      { id: 'i5', name: 'Daypack, Ice Scraper & Reusable Flasks', memberId: 'shared', day: 3, category: 'Gear', quantity: 1, packed: false, notes: 'For scenic winter outing' },
+      { id: 'i_arr1', name: 'Hot Cocoa Mix, Coffee & Tea', memberId: 'shared', day: null, buyOnArrival: true, category: 'Groceries', quantity: 1, packed: false, notes: 'For mornings & evenings' },
+      { id: 'i_arr2', name: 'Breakfast Staples, Soup & Cozy Snacks', memberId: 'shared', day: null, buyOnArrival: true, category: 'Groceries', quantity: 1, packed: false, notes: 'Easy meals after arriving' },
+      { id: 'i_arr3', name: 'Bottled Water & Extra Hand Warmers', memberId: 'shared', day: null, buyOnArrival: true, category: 'Misc', quantity: 1, packed: false, notes: 'Stock up at first store stop' },
+      { id: 'i6', name: 'IDs, Travel Confirmations & Wallet', memberId: 'm1', day: null, category: 'Documents', quantity: 1, packed: true, notes: '' },
+      { id: 'i7', name: 'Toiletry Bag, Lip Balm & Moisturizer', memberId: 'm1', day: null, category: 'Toiletries', quantity: 1, packed: false, notes: '' },
+      { id: 'i8', name: 'Travel Outfit, Fleece & Winter Coat', memberId: 'm1', day: 1, category: 'Clothing', quantity: 1, packed: true, notes: 'Wear or keep handy for arrival' },
+      { id: 'i9', name: 'Thermal Base Layer, Knit Sweater & Beanie', memberId: 'm1', day: 2, category: 'Clothing', quantity: 1, packed: false, notes: '' },
+      { id: 'i10', name: 'Dressy Sweater, Trousers & Boots', memberId: 'm1', day: 5, category: 'Clothing', quantity: 1, packed: false, notes: 'Evening dinner & lights' },
+      { id: 'i11', name: 'Camera, Spare Battery & Charger', memberId: 'm2', day: null, category: 'Electronics', quantity: 1, packed: true, notes: '' },
+      { id: 'i12', name: 'Vehicle / Rental Info & Charger', memberId: 'm2', day: 1, category: 'Documents', quantity: 1, packed: true, notes: '' },
+      { id: 'i13', name: 'Insulated Jacket, Scarf & Winter Gloves', memberId: 'm2', day: 2, category: 'Clothing', quantity: 1, packed: false, notes: '' },
+      { id: 'i14', name: 'Thermal Top, Sturdy Boots & Wool Socks', memberId: 'm2', day: 3, category: 'Gear', quantity: 1, packed: false, notes: 'Water-resistant for winter trails' },
+      { id: 'i15', name: 'Button-Down Shirt, Sweater & Dark Jeans', memberId: 'm2', day: 5, category: 'Clothing', quantity: 1, packed: false, notes: 'Evening dinner out' },
+      { id: 'i16', name: 'Tablet / Game Console, Headphones & Charger', memberId: 'm3', day: 1, category: 'Electronics', quantity: 1, packed: true, notes: 'For travel day' },
+      { id: 'i17', name: 'Warm Pajamas, Wool Socks & Underwear Set', memberId: 'm3', day: null, category: 'Clothing', quantity: 6, packed: false, notes: '1 extra warm set just in case' },
+      { id: 'i18', name: 'Snow Pants / Insulated Jacket & Mittens', memberId: 'm3', day: 2, category: 'Clothing', quantity: 1, packed: false, notes: '' },
+      { id: 'i19', name: 'Waterproof Winter Boots & Beanie', memberId: 'm3', day: 3, category: 'Gear', quantity: 1, packed: false, notes: 'For outdoor excursion' },
+      { id: 'i20', name: 'Favorite Plush Toy & Activity Book', memberId: 'm4', day: 1, category: 'Misc', quantity: 1, packed: true, notes: 'Keep in personal backpack' },
+      { id: 'i21', name: 'Toothbrush, Hairbrush & Lotion', memberId: 'm4', day: null, category: 'Toiletries', quantity: 1, packed: false, notes: '' },
+      { id: 'i22', name: 'Waterproof Mittens, Hat & Warm Layers', memberId: 'm4', day: 2, category: 'Gear', quantity: 1, packed: false, notes: '' },
+      { id: 'i23', name: 'Holiday Sweater / Dress & Tights', memberId: 'm4', day: 5, category: 'Clothing', quantity: 1, packed: false, notes: 'Evening dinner & lights' }
     ];
 
     // --- Safe HTML Escaping & Date Utilities ---
@@ -590,7 +677,6 @@
       return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
     };
 
-    // Detects departure / return-home day labels so they stay pinned to the final day when dates change
     const isDeparturePlanLabel = (label) => {
       if (!label) return false;
       return /\b(departure|depart|flight home|fly home|return home|drive home|head home|check[\s-]?out)\b/i.test(
@@ -601,42 +687,266 @@
     const getMemberColor = (colorId) => MEMBER_COLORS.find((c) => c.id === colorId) || MEMBER_COLORS[0];
     const getCategoryMeta = (catId) => CATEGORIES.find((c) => c.id === catId) || CATEGORIES[CATEGORIES.length - 1];
 
-    // --- Application State & LocalStorage Persistence ---
+    // --- Application State & Persistence ---
     const STORAGE_KEY = 'family_vacation_packing_planner_html_v2';
+    const HASH_PREFIX = '#trip=';
 
     let state = {
       trip: getSampleTrip(),
       members: getSampleMembers(),
       items: getSampleItems(),
-      activeView: 'by-member', // 'by-member' | 'by-day' | 'arrival' | 'master' | 'print-preview'
+      activeView: 'by-member',
       selectedMemberFilter: 'all',
-      selectedDayFilter: 'all', // 'all' | 'general' | 'arrival' | '1', '2'...
+      selectedDayFilter: 'all',
       hidePacked: false,
       searchQuery: '',
       showMultiAssign: false,
       newItemMemberTargets: ['m1'],
-      newItemScope: 'general', // 'general' | 'arrival' | '1', '2'...
-      printLayout: 'by-member', // 'by-member' | 'by-day' | 'arrival-only'
+      newItemScope: 'general',
+      printLayout: 'by-member',
       printPageBreakPerSection: true,
       printFilterMember: 'all',
       printShowPacked: true,
-      printShowArrival: true
+      printShowArrival: true,
+      sharedBannerVisible: false,
+      sharedBannerText: '',
+      previousBackupBeforeShare: null
     };
 
-    // Load saved data from localStorage if available
+    const normalizeImportedTripPayload = (parsed) => {
+      if (
+        !parsed ||
+        typeof parsed.trip !== 'object' ||
+        !Array.isArray(parsed.members) ||
+        parsed.members.length === 0 ||
+        !Array.isArray(parsed.items)
+      ) {
+        return null;
+      }
+
+      const startDate =
+        typeof parsed.trip.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.trip.startDate)
+          ? parsed.trip.startDate
+          : toDateInputString(new Date());
+      let endDate =
+        typeof parsed.trip.endDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.trip.endDate)
+          ? parsed.trip.endDate
+          : startDate;
+      if (endDate < startDate) endDate = startDate;
+      const { days, nights } = calculateDaysAndNights(startDate, endDate);
+
+      const cleanMembers = parsed.members
+        .filter((m) => m && typeof m.id === 'string' && typeof m.name === 'string')
+        .map((m) => ({
+          id: m.id,
+          name: m.name,
+          avatar: typeof m.avatar === 'string' ? m.avatar : '🧑',
+          colorId: typeof m.colorId === 'string' ? m.colorId : 'teal',
+          isShared: Boolean(m.isShared)
+        }));
+
+      if (cleanMembers.length === 0) return null;
+      const validMemberIds = new Set(cleanMembers.map((m) => m.id));
+      const fallbackMemberId = cleanMembers[0].id;
+
+      const cleanItems = parsed.items
+        .filter((it) => it && typeof it.name === 'string' && it.name.trim().length > 0)
+        .map((it, idx) => {
+          const buyOnArrival = Boolean(it.buyOnArrival);
+          let dayVal = null;
+          if (!buyOnArrival && it.day !== null && it.day !== undefined) {
+            const dNum = Number(it.day);
+            if (!Number.isNaN(dNum) && dNum >= 1) {
+              dayVal = Math.min(dNum, days);
+            }
+          }
+          return {
+            id: typeof it.id === 'string' ? it.id : `imp_${Date.now()}_${idx}`,
+            name: it.name.trim(),
+            memberId: validMemberIds.has(it.memberId) ? it.memberId : fallbackMemberId,
+            day: dayVal,
+            buyOnArrival,
+            category: typeof it.category === 'string' ? it.category : 'Misc',
+            quantity: Math.max(1, Number(it.quantity) || 1),
+            packed: Boolean(it.packed),
+            notes: typeof it.notes === 'string' ? it.notes : ''
+          };
+        });
+
+      const prefs = parsed.prefs && typeof parsed.prefs === 'object' ? parsed.prefs : {};
+      const validViews = ['by-member', 'by-day', 'arrival', 'master', 'print-preview'];
+      const activeView = validViews.includes(prefs.activeView) ? prefs.activeView : 'by-member';
+      const selectedMemberFilter =
+        prefs.selectedMemberFilter === 'all' || validMemberIds.has(prefs.selectedMemberFilter)
+          ? prefs.selectedMemberFilter
+          : 'all';
+
+      let selectedDayFilter = 'all';
+      if (prefs.selectedDayFilter === 'general' || prefs.selectedDayFilter === 'arrival') {
+        selectedDayFilter = prefs.selectedDayFilter;
+      } else if (
+        prefs.selectedDayFilter !== undefined &&
+        prefs.selectedDayFilter !== 'all' &&
+        !Number.isNaN(Number(prefs.selectedDayFilter))
+      ) {
+        const dFilt = Number(prefs.selectedDayFilter);
+        if (dFilt >= 1 && dFilt <= days) selectedDayFilter = String(dFilt);
+      }
+
+      return {
+        trip: {
+          destination: typeof parsed.trip.destination === 'string' ? parsed.trip.destination : 'Family Trip',
+          startDate,
+          endDate,
+          days,
+          nights,
+          arrivalStoreNote:
+            typeof parsed.trip.arrivalStoreNote === 'string' ? parsed.trip.arrivalStoreNote : '',
+          dayPlans:
+            parsed.trip.dayPlans && typeof parsed.trip.dayPlans === 'object' ? parsed.trip.dayPlans : {}
+        },
+        members: cleanMembers,
+        items: cleanItems,
+        prefs: {
+          activeView,
+          selectedMemberFilter,
+          selectedDayFilter,
+          hidePacked: Boolean(prefs.hidePacked),
+          searchQuery: typeof prefs.searchQuery === 'string' ? prefs.searchQuery : ''
+        }
+      };
+    };
+
+    const buildSnapshotPayload = () => ({
+      v: 1,
+      trip: state.trip,
+      members: state.members,
+      items: state.items,
+      prefs: {
+        activeView: state.activeView,
+        selectedMemberFilter: state.selectedMemberFilter,
+        selectedDayFilter: state.selectedDayFilter,
+        hidePacked: state.hidePacked,
+        searchQuery: state.searchQuery
+      }
+    });
+
+    const encodeStateToHash = () => {
+      const jsonStr = JSON.stringify(buildSnapshotPayload());
+      const utf8Bytes = new TextEncoder().encode(jsonStr);
+      let binaryStr = '';
+      for (let i = 0; i < utf8Bytes.length; i++) {
+        binaryStr += String.fromCharCode(utf8Bytes[i]);
+      }
+      const base64Url = btoa(binaryStr)
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+      return `${HASH_PREFIX}${base64Url}`;
+    };
+
+    const decodeTripFromHash = (hashStr) => {
+      if (!hashStr || typeof hashStr !== 'string') return null;
+      const trimmed = hashStr.trim();
+      if (!trimmed.startsWith(HASH_PREFIX)) return null;
+      const encoded = trimmed.slice(HASH_PREFIX.length);
+      if (!encoded || encoded.length > 250000) return null;
+
+      try {
+        let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4 !== 0) {
+          base64 += '=';
+        }
+        const binaryStr = atob(base64);
+        const bytes = new Uint8Array(binaryStr.length);
+        for (let i = 0; i < binaryStr.length; i++) {
+          bytes[i] = binaryStr.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(jsonStr);
+        return normalizeImportedTripPayload(parsed);
+      } catch (err) {
+        console.warn('Could not decode #trip= URL hash:', err);
+        return null;
+      }
+    };
+
+    const syncUrlHashWithCurrentState = () => {
+      const nextHash = encodeStateToHash();
+      try {
+        if (window.location.hash !== nextHash) {
+          history.replaceState(null, '', nextHash);
+        }
+        return `${window.location.origin}${window.location.pathname}${window.location.search}${nextHash}`;
+      } catch (err) {
+        window.location.hash = nextHash;
+        return `${window.location.href.split('#')[0]}${nextHash}`;
+      }
+    };
+
+    const applyImportedPayload = (normalized, options = {}) => {
+      const { fromSharedLink = false, previousSnapshot = null } = options;
+      state.trip = normalized.trip;
+      state.members = normalized.members;
+      state.items = normalized.items;
+      if (normalized.prefs) {
+        state.activeView = normalized.prefs.activeView || 'by-member';
+        state.selectedMemberFilter = normalized.prefs.selectedMemberFilter || 'all';
+        state.selectedDayFilter = normalized.prefs.selectedDayFilter || 'all';
+        state.hidePacked = Boolean(normalized.prefs.hidePacked);
+        state.searchQuery = normalized.prefs.searchQuery || '';
+      }
+      state.newItemMemberTargets = [state.members[1]?.id || state.members[0]?.id];
+      state.newItemScope = 'general';
+
+      if (fromSharedLink) {
+        state.sharedBannerVisible = true;
+        state.sharedBannerText = `Loaded "${state.trip.destination}" (${state.trip.days} ${
+          state.trip.days === 1 ? 'Day' : 'Days'
+        } • ${state.items.length} items) from a shared link.`;
+        state.previousBackupBeforeShare = previousSnapshot;
+      }
+    };
+
+    // Load saved data from localStorage first, then inspect URL hash (#trip=...)
+    let hadSavedLocalTrip = false;
+    let initialLocalSnapshot = null;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.trip && Array.isArray(parsed.members) && Array.isArray(parsed.items)) {
-          state.trip = parsed.trip;
-          state.members = parsed.members;
-          state.items = parsed.items;
-          state.newItemMemberTargets = [state.members[1]?.id || state.members[0]?.id || 'shared'];
+        const normalizedLocal = normalizeImportedTripPayload(parsed);
+        if (normalizedLocal) {
+          hadSavedLocalTrip = true;
+          initialLocalSnapshot = {
+            trip: normalizedLocal.trip,
+            members: normalizedLocal.members,
+            items: normalizedLocal.items,
+            prefs: normalizedLocal.prefs
+          };
+          applyImportedPayload(normalizedLocal, { fromSharedLink: false });
         }
       }
     } catch (err) {
       console.warn('Could not read saved packing list from localStorage:', err);
+    }
+
+    let pendingSharedLinkData = null;
+    let hashParseFailed = false;
+    if (window.location.hash && window.location.hash.startsWith(HASH_PREFIX)) {
+      const decodedHash = decodeTripFromHash(window.location.hash);
+      if (decodedHash) {
+        if (!hadSavedLocalTrip) {
+          applyImportedPayload(decodedHash, { fromSharedLink: true, previousSnapshot: null });
+        } else {
+          pendingSharedLinkData = {
+            normalized: decodedHash,
+            previousSnapshot: initialLocalSnapshot || buildSnapshotPayload()
+          };
+        }
+      } else {
+        hashParseFailed = true;
+      }
     }
 
     const saveToStorage = () => {
@@ -646,7 +956,14 @@
           JSON.stringify({
             trip: state.trip,
             members: state.members,
-            items: state.items
+            items: state.items,
+            prefs: {
+              activeView: state.activeView,
+              selectedMemberFilter: state.selectedMemberFilter,
+              selectedDayFilter: state.selectedDayFilter,
+              hidePacked: state.hidePacked,
+              searchQuery: state.searchQuery
+            }
           })
         );
         const badge = document.getElementById('autosave-status-badge');
@@ -683,12 +1000,11 @@
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-
-        showToast(`Saved "${fileName}" to your downloads!`);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Saved "${fileName}"`);
       } catch (err) {
-        console.error('Failed to export trip file:', err);
-        showToast('Unable to save trip file. Please try again.');
+        console.warn('Could not export trip to file:', err);
+        showToast('Could not save trip file in this browser.');
       }
     };
 
@@ -697,53 +1013,190 @@
       const reader = new FileReader();
       reader.onload = (event) => {
         try {
-          const parsed = JSON.parse(event.target.result);
-          if (
-            !parsed ||
-            typeof parsed.trip !== 'object' ||
-            !Array.isArray(parsed.members) ||
-            parsed.members.length === 0 ||
-            !Array.isArray(parsed.items)
-          ) {
+          const text = event.target && typeof event.target.result === 'string' ? event.target.result : '';
+          const parsed = JSON.parse(text);
+          const normalized = normalizeImportedTripPayload(parsed);
+          if (!normalized) {
             showToast('Invalid file format — please choose a valid trip .json file.');
             return;
           }
-
-          // Recalculate days & nights from dates if present to guarantee consistency
-          const nextTrip = {
-            destination: parsed.trip.destination || 'Family Trip',
-            startDate: parsed.trip.startDate || toDateInputString(new Date()),
-            endDate: parsed.trip.endDate || toDateInputString(new Date()),
-            days: Number(parsed.trip.days) || 1,
-            nights: Number(parsed.trip.nights) || 0,
-            arrivalStoreNote: parsed.trip.arrivalStoreNote || '',
-            dayPlans: parsed.trip.dayPlans && typeof parsed.trip.dayPlans === 'object' ? parsed.trip.dayPlans : {}
-          };
-          if (nextTrip.startDate && nextTrip.endDate) {
-            const calc = calculateDaysAndNights(nextTrip.startDate, nextTrip.endDate);
-            nextTrip.days = calc.days;
-            nextTrip.nights = calc.nights;
-          }
-
-          state.trip = nextTrip;
-          state.members = parsed.members;
-          state.items = parsed.items;
-          state.selectedMemberFilter = 'all';
-          state.selectedDayFilter = 'all';
-          state.newItemMemberTargets = [state.members[1]?.id || state.members[0]?.id];
-          state.newItemScope = 'general';
-
+          applyImportedPayload(normalized, { fromSharedLink: false });
           renderAll();
           showToast(`Loaded "${state.trip.destination}" (${state.items.length} items)`);
         } catch (err) {
-          console.error('Failed to parse trip file:', err);
-          showToast('Could not read file — make sure it is a saved .json trip file.');
+          console.warn('Could not parse trip JSON file:', err);
+          showToast('Could not read trip file — make sure it is valid JSON.');
         }
       };
       reader.onerror = () => {
-        showToast('Error reading file from your device.');
+        showToast('Error reading trip file.');
       };
       reader.readAsText(file);
+    };
+
+    // --- Plain-Text Formatting for Texting (SMS / iMessage / WhatsApp) ---
+    const formatChecklistForTexting = () => {
+      const { trip, members, items } = state;
+      const startFmt = formatDayDate(trip.startDate, 1);
+      const endFmt = formatDayDate(trip.startDate, trip.days);
+      const lines = [
+        `🧳 ${trip.destination || 'Family Trip'}`,
+        `${startFmt && endFmt ? `${startFmt} – ${endFmt} • ` : ''}${trip.days} ${
+          trip.days === 1 ? 'Day' : 'Days'
+        } • ${trip.nights} ${trip.nights === 1 ? 'Night' : 'Nights'}`
+      ];
+
+      const suitcaseItems = items.filter((i) => !i.buyOnArrival);
+      const arrivalItems = items.filter((i) => Boolean(i.buyOnArrival));
+
+      members.forEach((m) => {
+        const mItems = suitcaseItems.filter((i) => i.memberId === m.id);
+        if (mItems.length === 0) return;
+        lines.push(`\n${m.avatar} ${m.name}:`);
+        mItems.forEach((it) => {
+          const mark = it.packed ? '[x]' : '[ ]';
+          const qty = it.quantity > 1 ? ` (x${it.quantity})` : '';
+          const when = it.day ? ` [Day ${it.day}]` : '';
+          lines.push(`  ${mark} ${it.name}${qty}${when}`);
+        });
+      });
+
+      if (arrivalItems.length > 0) {
+        lines.push(`\n🛒 Buy on Arrival${trip.arrivalStoreNote ? ` (${trip.arrivalStoreNote})` : ''}:`);
+        arrivalItems.forEach((it) => {
+          const mark = it.packed ? '[x]' : '[ ]';
+          const qty = it.quantity > 1 ? ` (x${it.quantity})` : '';
+          lines.push(`  ${mark} ${it.name}${qty}`);
+        });
+      }
+
+      return lines.join('\n');
+    };
+
+    const copyStringToClipboard = async (text) => {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (err) {
+          // Fall through to execCommand fallback
+        }
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch (err) {
+        return false;
+      }
+    };
+
+    const openShareLinkModal = (shareUrl) => {
+      const isLongUrl = shareUrl.length > 3500;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="text-teal-700">${ICONS.share}</span>
+              <span>Shareable Trip Link</span>
+            </h3>
+            <button type="button" data-action="close-modal" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer">${ICONS.x}</button>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Anyone who opens this link on their phone or browser gets a copy of this entire trip, family list, daily plans, and <strong>Buy on Arrival</strong> items.
+          </p>
+          ${
+            isLongUrl
+              ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                  Note: Because this trip has many items, the link is long (${shareUrl.length.toLocaleString()} characters). Some messaging apps truncate very long URLs—if that happens, use <strong>Copy Text</strong> or <strong>Save File</strong>.
+                </div>`
+              : ''
+          }
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Link with Encoded Trip (#trip=...)</label>
+            <input
+              id="share-url-field"
+              type="text"
+              readonly
+              value="${escapeHtml(shareUrl)}"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+          </div>
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+            <button
+              type="button"
+              data-action="copy-text-from-modal"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-xs cursor-pointer"
+            >
+              ${ICONS.messageSquare}
+              <span>Copy Plain Text Instead</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Done</button>
+              <button
+                type="button"
+                data-action="copy-share-url-again"
+                class="px-4 py-2 rounded-xl text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
+              >Copy Link</button>
+            </div>
+          </div>
+        </div>
+      `);
+      const field = document.getElementById('share-url-field');
+      if (field) {
+        field.focus();
+        field.select();
+      }
+    };
+
+    const handleShareLinkClick = async () => {
+      const shareUrl = syncUrlHashWithCurrentState();
+      const copied = await copyStringToClipboard(shareUrl);
+      if (copied) {
+        showToast('Shareable #trip= link copied to clipboard! Ready to text or paste.');
+      } else {
+        openShareLinkModal(shareUrl);
+        showToast('Select and copy the shareable link below.');
+      }
+    };
+
+    const openSharedLinkConflictModal = (pendingData) => {
+      const incoming = pendingData.normalized;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="text-teal-700">${ICONS.share}</span>
+              <span>Shared Trip Link Detected</span>
+            </h3>
+            <button type="button" data-action="close-modal" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer">${ICONS.x}</button>
+          </div>
+          <p class="text-sm text-slate-600">
+            This link contains <strong class="text-slate-900">${escapeHtml(incoming.trip.destination)}</strong> (${
+        incoming.trip.days
+      } ${incoming.trip.days === 1 ? 'Day' : 'Days'} &bull; ${incoming.items.length} items). You currently have a trip saved in this browser.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <button
+              type="button"
+              data-action="keep-local-trip-on-hash"
+              class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-sm cursor-pointer"
+            >Keep My Current Trip</button>
+            <button
+              type="button"
+              data-action="load-shared-hash-trip"
+              class="flex-1 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm cursor-pointer"
+            >Load Shared Trip</button>
+          </div>
+        </div>
+      `);
     };
 
     // --- Toast Notification Helper ---
@@ -789,10 +1242,8 @@
     };
 
     // --- Render Functions ---
-
-    // 1. Render Header Stats & Inputs
     const renderHeader = () => {
-      const { trip, items, activeView } = state;
+      const { trip, items, activeView, sharedBannerVisible, sharedBannerText, previousBackupBeforeShare } = state;
       const destInput = document.getElementById('trip-destination-input');
       if (document.activeElement !== destInput) {
         destInput.value = trip.destination;
@@ -824,7 +1275,6 @@
       document.getElementById('header-print-btn-text').textContent =
         activeView === 'print-preview' ? 'Back to Planner' : 'Print / Save PDF';
 
-      // Separate pre-trip suitcase packing items from Buy-on-Arrival shopping items
       const suitcaseItems = items.filter((i) => !i.buyOnArrival);
       const arrivalItems = items.filter((i) => Boolean(i.buyOnArrival));
 
@@ -837,9 +1287,27 @@
       const arrivalBadge = document.getElementById('arrival-progress-label');
       const boughtCount = arrivalItems.filter((i) => i.packed).length;
       arrivalBadge.innerHTML = `${ICONS.shoppingCartSm}<span>Buy on Arrival: ${boughtCount} / ${arrivalItems.length} bought</span>`;
+
+      const bannerEl = document.getElementById('shared-link-banner');
+      if (bannerEl) {
+        if (sharedBannerVisible) {
+          bannerEl.classList.remove('hidden');
+          bannerEl.classList.add('flex');
+          document.getElementById('shared-banner-icon').innerHTML = ICONS.share;
+          document.getElementById('shared-link-banner-text').textContent = sharedBannerText;
+          const revertBtn = document.getElementById('revert-shared-trip-btn');
+          if (previousBackupBeforeShare) {
+            revertBtn.classList.remove('hidden');
+          } else {
+            revertBtn.classList.add('hidden');
+          }
+        } else {
+          bannerEl.classList.add('hidden');
+          bannerEl.classList.remove('flex');
+        }
+      }
     };
 
-    // 2. Render Family Travelers Strip
     const renderMembersStrip = () => {
       const container = document.getElementById('members-grid');
       container.innerHTML = state.members
@@ -908,7 +1376,6 @@
         .join('');
     };
 
-    // 3. Render Navigation Tabs & Filter Indicator
     const renderNavAndFilters = () => {
       const arrivalTotal = state.items.filter((i) => Boolean(i.buyOnArrival)).length;
       const tabs = [
@@ -956,23 +1423,17 @@
         filterBar.classList.add('hidden');
       } else {
         filterBar.classList.remove('hidden');
-        document.getElementById('hide-packed-checkbox').checked = state.hidePacked;
-        const searchEl = document.getElementById('search-items-input');
-        if (document.activeElement !== searchEl) {
-          searchEl.value = state.searchQuery;
-        }
+        const hasFilter =
+          state.selectedMemberFilter !== 'all' ||
+          state.selectedDayFilter !== 'all' ||
+          Boolean(state.searchQuery.trim());
         const clearBtn = document.getElementById('clear-filters-btn');
-        if (state.selectedMemberFilter !== 'all' || state.selectedDayFilter !== 'all' || state.searchQuery.trim()) {
-          clearBtn.classList.remove('hidden');
-        } else {
-          clearBtn.classList.add('hidden');
-        }
+        if (hasFilter) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
       }
     };
 
-    // 4. Render Left Add-Item Form Controls
     const renderAddItemForm = () => {
-      // Ensure valid member targets
       const validIds = state.members.map((m) => m.id);
       state.newItemMemberTargets = state.newItemMemberTargets.filter((id) => validIds.includes(id));
       if (state.newItemMemberTargets.length === 0 && validIds.length > 0) {
@@ -1023,7 +1484,6 @@
 
       document.getElementById('form-member-pills').innerHTML = pillsHtml + allIndividualsBtn;
 
-      // Scope Select Options (General Trip, Buy on Arrival, or Day 1..N)
       const scopeSelect = document.getElementById('new-item-scope');
       let scopeOptions = `<option value="general">🧳 Pack — General Trip (Used all week)</option>`;
       scopeOptions += `<option value="arrival">🛒 Buy on Arrival (Shop at destination)</option>`;
@@ -1049,7 +1509,6 @@
           ? 'e.g., Pajamas, Toothbrush...'
           : `e.g., Day ${state.newItemScope} Outfit, Swim gear...`;
 
-      // Submit Button Label & Color
       const count = state.newItemMemberTargets.length;
       const submitBtn = document.getElementById('submit-add-item-btn');
       submitBtn.className = `w-full py-2.5 px-4 rounded-xl ${
@@ -1060,7 +1519,6 @@
         <span>${isArrivalMode ? 'Add to Buy on Arrival' : 'Add to Packing List'}${count > 1 ? ` (${count} people)` : ''}</span>
       `;
 
-      // Dynamic Quick-Add Suggestions (Arrival shopping suggestions vs Suitcase packing suggestions)
       const showArrivalSugs = isArrivalMode || state.activeView === 'arrival';
       document.getElementById('quick-suggestions-title').textContent = showArrivalSugs
         ? 'Quick-Add Arrival Shopping Ideas'
@@ -1093,7 +1551,6 @@
         .join('');
     };
 
-    // 5. Render Single Item Row HTML
     const renderItemRowHtml = (item, showMemberBadge = false, showDayBadge = true) => {
       const member = state.members.find((m) => m.id === item.memberId);
       const mColor = getMemberColor(member?.colorId);
@@ -1212,12 +1669,10 @@
       `;
     };
 
-    // 6. Render Active Packing View (Right Column)
     const renderActivePackingView = () => {
       const container = document.getElementById('active-view-column');
       const filteredItems = getFilteredItems();
 
-      // VIEW A: BY FAMILY MEMBER
       if (state.activeView === 'by-member') {
         let dayPills = `
           <button type="button" data-action="filter-day" data-day="all" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
@@ -1361,7 +1816,6 @@
         return;
       }
 
-      // VIEW B: DAY-BY-DAY TIMELINE & EXCURSION PLANNER
       if (state.activeView === 'by-day') {
         const generalPool = filteredItems.filter((i) => !i.buyOnArrival && i.day === null);
         const arrivalPool = filteredItems.filter((i) => Boolean(i.buyOnArrival));
@@ -1474,7 +1928,6 @@
         return;
       }
 
-      // VIEW B2: DEDICATED BUY ON ARRIVAL SHOPPING LIST TAB
       if (state.activeView === 'arrival') {
         const arrivalPool = filteredItems.filter((i) => Boolean(i.buyOnArrival));
         const allArrival = state.items.filter((i) => Boolean(i.buyOnArrival));
@@ -1529,7 +1982,6 @@
         return;
       }
 
-      // VIEW C: MASTER CATEGORY LIST
       if (state.activeView === 'master') {
         if (filteredItems.length === 0) {
           container.innerHTML = `
@@ -1564,7 +2016,6 @@
       }
     };
 
-    // 7. Build Printable Checklist HTML (Shared between Live Paper Preview & Print/PDF Root)
     const buildPrintableChecklistHtml = () => {
       const {
         trip,
@@ -1718,7 +2169,6 @@
           })
           .join('');
       } else {
-        // Group By Day Timeline
         const generalItems = visibleItems.filter((i) => !i.buyOnArrival && i.day === null);
         const arrivalItems = visibleItems.filter((i) => Boolean(i.buyOnArrival));
 
@@ -1816,7 +2266,6 @@
       `;
     };
 
-    // 8. Render Print Preview Workspace & Print-Only Root
     const renderPrintViews = () => {
       const checklistHtml = buildPrintableChecklistHtml();
       document.getElementById('print-only-root').innerHTML = checklistHtml;
@@ -1944,7 +2393,6 @@
       }
     };
 
-    // Master Render Coordinator
     const renderAll = () => {
       saveToStorage();
       renderHeader();
@@ -1963,7 +2411,6 @@
       const prevDays = state.trip.days || 1;
       const { days, nights } = calculateDaysAndNights(nextStart, nextEnd);
 
-      // Move any departure / flight-home day plan label to the new final day of the trip
       if (days !== prevDays) {
         const nextPlans = { ...state.trip.dayPlans };
         const followedOldFinalDay =
@@ -2029,7 +2476,6 @@
       state.trip.days = days;
       state.trip.nights = nights;
 
-      // Clamp any items assigned to days greater than new day count once committed
       let movedCount = 0;
       if (clampItems) {
         state.items = state.items.map((item) => {
@@ -2078,7 +2524,6 @@
       document.getElementById('modal-card').innerHTML = '';
     };
 
-    // Member Add/Edit Modal
     let modalMemberState = { id: null, name: '', avatar: '🧑', colorId: 'teal' };
     const openMemberModal = (existingMember = null) => {
       if (existingMember) {
@@ -2163,7 +2608,6 @@
       `);
     };
 
-    // Edit Packing Item Modal
     const openEditItemModal = (item) => {
       const isArrival = Boolean(item.buyOnArrival);
       let dayOpts = `<option value="general" ${!isArrival && item.day === null ? 'selected' : ''}>Pack — General Trip</option>`;
@@ -2230,7 +2674,6 @@
       `);
     };
 
-    // Copy / Duplicate Item Modal
     let copyModalState = { item: null, targets: [], scope: 'general' };
     const openCopyItemModal = (item) => {
       copyModalState = {
@@ -2301,7 +2744,6 @@
       `);
     };
 
-    // Reset / Load Sample Modal
     const openResetModal = () => {
       openModal(`
         <div class="space-y-4">
@@ -2336,26 +2778,78 @@
       `);
     };
 
+    // --- End-User Help Guide Modal ---
+    const openHelpModal = () => {
+      try {
+        openModal(`
+          <div class="space-y-4 max-h-[82vh] overflow-y-auto pr-1">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <span class="text-teal-700">${ICONS.helpCircle || ''}</span>
+                <span>How to Use This Planner</span>
+              </h3>
+              <button type="button" data-action="close-modal" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer">${ICONS.x || '&times;'}</button>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-100">
+                <div class="font-bold text-teal-900 mb-0.5">1. Set Your Dates &amp; Trip Length</div>
+                <p>Pick a <strong>Start Date</strong> and <strong>End Date</strong> at the top to calculate total days and nights automatically. In <strong>Day-by-Day Itinerary &amp; Gear</strong>, type plans for each day (like <em>Beach Day</em> or <em>Flight Home</em>).</p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="font-bold text-slate-900 mb-0.5">2. Add Family Members &amp; Pack Items</div>
+                <p>Click <strong>Add Family Member</strong> to add travelers or use <strong>Shared Family Gear</strong>. On the left, choose who needs an item (or turn on <strong>Assign Multiple?</strong>), pick <strong>General Trip</strong> or a <strong>Specific Day</strong>, and tap suggestions to add them fast.</p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-orange-50/70 border border-orange-200/80">
+                <div class="font-bold text-orange-950 mb-0.5">3. Use "Buy on Arrival" for Destination Shopping</div>
+                <p>Select <strong>Buy on Arrival</strong> (or open the <strong>Buy on Arrival</strong> tab) for groceries, snacks, water, sunscreen, or bulky items you plan to pick up after arriving so they stay separate from suitcase packing.</p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="font-bold text-slate-900 mb-0.5">4. Save, Text Links &amp; Print / Save PDF</div>
+                <p>Changes auto-save in this browser. Use <strong>Share Link</strong> to copy a link for texting, <strong>Copy Text</strong> for plain-text checklists, <strong>Save File / Load File</strong> for .json backups, or <strong>Print / Save PDF</strong> for paper sheets.</p>
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button
+                type="button"
+                data-action="close-modal"
+                class="px-5 py-2 rounded-xl text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
+              >Got It</button>
+            </div>
+          </div>
+        `);
+      } catch (err) {
+        console.error('Failed to open help modal:', err);
+        showToast('Could not open help guide.');
+      }
+    };
+
     // --- Initialize Static Icons & Event Listeners ---
     window.addEventListener('DOMContentLoaded', () => {
-      // Populate static icons
       document.getElementById('header-sun-icon').innerHTML = ICONS.sun;
       document.getElementById('header-pin-icon').innerHTML = ICONS.pin;
-      document.getElementById('header-print-icon').innerHTML = ICONS.printer;
-      document.getElementById('header-download-icon').innerHTML = ICONS.download;
+      document.getElementById('menu-print-icon').innerHTML = ICONS.printer;
       document.getElementById('header-upload-icon').innerHTML = ICONS.upload;
+      document.getElementById('header-share-icon').innerHTML = ICONS.share;
+      document.getElementById('header-share-chevron').innerHTML = ICONS.chevronDown;
+      document.getElementById('menu-share-link-icon').innerHTML = ICONS.share;
+      document.getElementById('menu-copy-text-icon').innerHTML = ICONS.messageSquare;
+      document.getElementById('menu-save-file-icon').innerHTML = ICONS.download;
+      document.getElementById('header-help-icon').innerHTML = ICONS.helpCircle;
       document.getElementById('open-reset-modal-btn').innerHTML = ICONS.rotateCcw;
       document.getElementById('members-section-icon').innerHTML = ICONS.users;
       document.getElementById('add-member-btn').innerHTML = `${ICONS.userPlus}<span>Add Family Member</span>`;
       document.getElementById('form-plus-icon').innerHTML = ICONS.plus;
       document.getElementById('quick-sparkles-icon').innerHTML = ICONS.sparkles;
 
-      // Populate Category Select in Add Item Form
       document.getElementById('new-item-category').innerHTML = CATEGORIES.map(
         (c) => `<option value="${c.id}">${escapeHtml(c.label)}</option>`
       ).join('');
 
-      // Header Destination Live Input
       document.getElementById('trip-destination-input').addEventListener('input', (e) => {
         state.trip.destination = e.target.value;
         saveToStorage();
@@ -2370,7 +2864,6 @@
         return Boolean(parsed && !Number.isNaN(parsed.getTime()));
       };
 
-      // Start & End Date Pickers (live update on input + final validation on change)
       const startDateEl = document.getElementById('trip-start-date');
       const endDateEl = document.getElementById('trip-end-date');
 
@@ -2378,19 +2871,15 @@
         const newStart = e.target.value;
         if (!isValidCompleteDate(newStart) || !isValidCompleteDate(state.trip.endDate)) return;
         if (newStart > state.trip.endDate) return;
-        const { days } = calculateDaysAndNights(newStart, state.trip.endDate);
-        if (days >= 1 && days <= 366) {
-          applyDateRange(newStart, state.trip.endDate, { clampItems: false });
-        }
+        applyDateRange(newStart, state.trip.endDate, { clampItems: false });
       });
 
       startDateEl.addEventListener('change', (e) => {
         const newStart = e.target.value;
-        if (!isValidCompleteDate(newStart)) return;
+        if (!newStart) return;
         let nextEnd = state.trip.endDate;
-        if (!isValidCompleteDate(nextEnd) || newStart > nextEnd) {
+        if (!nextEnd || newStart > nextEnd) {
           nextEnd = addDaysToDateStr(newStart, state.trip.nights || 0);
-          endDateEl.value = nextEnd;
         }
         applyDateRange(newStart, nextEnd, { clampItems: true });
       });
@@ -2399,30 +2888,101 @@
         const newEnd = e.target.value;
         if (!isValidCompleteDate(newEnd) || !isValidCompleteDate(state.trip.startDate)) return;
         if (newEnd < state.trip.startDate) return;
-        const { days } = calculateDaysAndNights(state.trip.startDate, newEnd);
-        if (days >= 1 && days <= 366) {
-          applyDateRange(state.trip.startDate, newEnd, { clampItems: false });
-        }
+        applyDateRange(state.trip.startDate, newEnd, { clampItems: false });
       });
 
       endDateEl.addEventListener('change', (e) => {
         const newEnd = e.target.value;
-        if (!isValidCompleteDate(newEnd)) return;
-        const safeEnd =
-          state.trip.startDate && newEnd < state.trip.startDate ? state.trip.startDate : newEnd;
-        if (endDateEl.value !== safeEnd) {
-          endDateEl.value = safeEnd;
-        }
+        if (!newEnd) return;
+        const safeEnd = state.trip.startDate && newEnd < state.trip.startDate ? state.trip.startDate : newEnd;
         applyDateRange(state.trip.startDate || safeEnd, safeEnd, { clampItems: true });
       });
 
-      // Header Buttons
+      const shareMenuBtn = document.getElementById('share-menu-btn');
+      const shareDropdownMenu = document.getElementById('share-dropdown-menu');
+      const setShareMenuOpen = (open) => {
+        if (!shareMenuBtn || !shareDropdownMenu) return;
+        shareDropdownMenu.classList.toggle('hidden', !open);
+        shareMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+
       document.getElementById('header-print-btn').addEventListener('click', () => {
+        setShareMenuOpen(false);
         state.activeView = state.activeView === 'print-preview' ? 'by-member' : 'print-preview';
         renderAll();
       });
 
-      document.getElementById('save-trip-file-btn').addEventListener('click', exportTripToFile);
+      shareMenuBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const isOpen = !shareDropdownMenu.classList.contains('hidden');
+        setShareMenuOpen(!isOpen);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!shareDropdownMenu.classList.contains('hidden')) {
+          const container = document.getElementById('share-dropdown-container');
+          if (container && !container.contains(e.target)) {
+            setShareMenuOpen(false);
+          }
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !shareDropdownMenu.classList.contains('hidden')) {
+          setShareMenuOpen(false);
+        }
+      });
+
+      document.getElementById('share-link-btn').addEventListener('click', async () => {
+        setShareMenuOpen(false);
+        await handleShareLinkClick();
+      });
+
+      document.getElementById('copy-text-btn').addEventListener('click', async () => {
+        setShareMenuOpen(false);
+        const plainText = formatChecklistForTexting();
+        const ok = await copyStringToClipboard(plainText);
+        if (ok) {
+          showToast('Formatted checklist copied for texting (SMS / WhatsApp / iMessage)!');
+        } else {
+          showToast('Unable to copy text automatically in this browser.');
+        }
+      });
+
+      document.getElementById('keep-shared-trip-btn').addEventListener('click', () => {
+        state.sharedBannerVisible = false;
+        state.previousBackupBeforeShare = null;
+        renderHeader();
+        showToast('Shared trip saved to this browser.');
+      });
+
+      document.getElementById('revert-shared-trip-btn').addEventListener('click', () => {
+        if (!state.previousBackupBeforeShare) return;
+        const restored = normalizeImportedTripPayload(state.previousBackupBeforeShare);
+        state.sharedBannerVisible = false;
+        state.previousBackupBeforeShare = null;
+        if (restored) {
+          applyImportedPayload(restored, { fromSharedLink: false });
+          renderAll();
+          showToast('Reverted to your previous trip.');
+        }
+      });
+
+      window.addEventListener('hashchange', () => {
+        if (!window.location.hash || !window.location.hash.startsWith(HASH_PREFIX)) return;
+        const decoded = decodeTripFromHash(window.location.hash);
+        if (!decoded) {
+          showToast('Could not read shared trip link — hash data is invalid.');
+          return;
+        }
+        const currentEncoded = encodeStateToHash();
+        if (window.location.hash === currentEncoded) return;
+        const prevSnap = buildSnapshotPayload();
+        applyImportedPayload(decoded, { fromSharedLink: true, previousSnapshot: prevSnap });
+        renderAll();
+        showToast(`Loaded "${state.trip.destination}" from shared link!`);
+      });
 
       const loadFileInput = document.getElementById('load-trip-file-input');
       document.getElementById('load-trip-file-btn').addEventListener('click', () => {
@@ -2431,13 +2991,22 @@
       });
       loadFileInput.addEventListener('change', (e) => {
         const selectedFile = e.target.files && e.target.files[0];
-        if (selectedFile) importTripFromFile(selectedFile);
+        if (selectedFile) {
+          importTripFromFile(selectedFile);
+        }
       });
-
+      document.getElementById('save-trip-file-btn').addEventListener('click', () => {
+        setShareMenuOpen(false);
+        exportTripToFile();
+      });
+      document.getElementById('open-help-modal-btn').addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openHelpModal();
+      });
       document.getElementById('open-reset-modal-btn').addEventListener('click', openResetModal);
       document.getElementById('add-member-btn').addEventListener('click', () => openMemberModal(null));
 
-      // Search & Hide Packed Filters
       document.getElementById('search-items-input').addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
         renderNavAndFilters();
@@ -2457,7 +3026,6 @@
         renderAll();
       });
 
-      // Add Item Form Interactions
       document.getElementById('toggle-multi-assign-btn').addEventListener('click', () => {
         state.showMultiAssign = !state.showMultiAssign;
         if (!state.showMultiAssign && state.newItemMemberTargets.length > 1) {
@@ -2515,7 +3083,6 @@
         );
       });
 
-      // Delegated Input Listener for Day Itinerary Plan Inputs, Arrival Store Notes & Modals
       document.addEventListener('input', (e) => {
         const dayAttr = e.target.getAttribute('data-day-plan-input');
         if (dayAttr) {
@@ -2557,7 +3124,6 @@
         }
       });
 
-      // Delegated Modal Form Submissions
       document.addEventListener('submit', (e) => {
         if (e.target.id === 'member-modal-form') {
           e.preventDefault();
@@ -2636,9 +3202,7 @@
         }
       });
 
-      // Delegated Click Handler for All Buttons & Interactive Cards
       document.addEventListener('click', (e) => {
-        // Close modal if clicking directly on dark backdrop
         if (e.target.id === 'modal-backdrop') {
           closeModal();
           return;
@@ -2806,6 +3370,32 @@
           renderPrintViews();
         } else if (action === 'trigger-browser-print') {
           window.print();
+        } else if (action === 'copy-share-url-again') {
+          (async () => {
+            const field = document.getElementById('share-url-field');
+            const urlToCopy = field ? field.value : syncUrlHashWithCurrentState();
+            const ok = await copyStringToClipboard(urlToCopy);
+            showToast(ok ? 'Link copied to clipboard!' : 'Press Ctrl+C or Cmd+C to copy the highlighted link.');
+          })();
+        } else if (action === 'copy-text-from-modal') {
+          (async () => {
+            const ok = await copyStringToClipboard(formatChecklistForTexting());
+            closeModal();
+            showToast(ok ? 'Plain-text checklist copied for texting!' : 'Could not copy plain text.');
+          })();
+        } else if (action === 'load-shared-hash-trip') {
+          if (pendingSharedLinkData) {
+            const { normalized, previousSnapshot } = pendingSharedLinkData;
+            pendingSharedLinkData = null;
+            applyImportedPayload(normalized, { fromSharedLink: true, previousSnapshot });
+            closeModal();
+            renderAll();
+            showToast(`Loaded "${state.trip.destination}" from shared link!`);
+          }
+        } else if (action === 'keep-local-trip-on-hash') {
+          pendingSharedLinkData = null;
+          closeModal();
+          showToast('Kept your existing trip.');
         } else if (action === 'backup-before-reset') {
           exportTripToFile();
         } else if (action === 'confirm-sample-trip') {
@@ -2844,8 +3434,13 @@
         }
       });
 
-      // Initial Render
       renderAll();
+
+      if (pendingSharedLinkData) {
+        openSharedLinkConflictModal(pendingSharedLinkData);
+      } else if (hashParseFailed) {
+        showToast('Shared link hash could not be read — showing current trip.');
+      }
     });
   </script>
 </body>
