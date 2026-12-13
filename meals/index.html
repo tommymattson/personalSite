@@ -1622,7 +1622,11 @@
                     ? `<a href="${escapeHtml(safeRecipe)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline decoration-emerald-300 underline-offset-2">${ICONS.externalLink}<span>Recipe</span></a>`
                     : '';
                   return `
-                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/90 hover:border-emerald-300 transition space-y-1">
+                    <div
+                      draggable="true"
+                      data-meal-id="${escapeHtml(ml.id)}"
+                      class="meal-card p-2.5 rounded-xl bg-slate-50 border border-slate-200/90 hover:border-emerald-300 transition space-y-1 cursor-grab active:cursor-grabbing"
+                    >
                       <div class="flex items-start justify-between gap-2">
                         <button type="button" data-action="edit-meal" data-meal-id="${escapeHtml(ml.id)}" class="text-left font-bold text-sm text-slate-800 hover:text-emerald-700 cursor-pointer">
                           ${escapeHtml(ml.name)}
@@ -1642,7 +1646,11 @@
                 .join('');
 
               return `
-                <div class="rounded-xl border border-slate-200/80 bg-white p-3 flex flex-col justify-between gap-2.5">
+                <div
+                  data-drop-day="${dayNum}"
+                  data-drop-slot="${sl.id}"
+                  class="meal-drop-zone rounded-xl border border-slate-200/80 bg-white p-3 flex flex-col justify-between gap-2.5 transition-colors"
+                >
                   <div class="space-y-2">
                     <div class="flex items-center justify-between">
                       <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">${escapeHtml(sl.label)}</span>
@@ -1661,7 +1669,10 @@
             .join('');
 
           return `
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div
+              data-drop-day="${dayNum}"
+              class="meal-day-dropzone bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden transition-colors"
+            >
               <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-50 to-teal-50/60 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-3">
                   <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex flex-col items-center justify-center font-extrabold">
@@ -2117,6 +2128,80 @@
       };
       startEl.addEventListener('change', onDatesChange);
       endEl.addEventListener('change', onDatesChange);
+
+      // Drag and drop meal cards across days and meal slots
+      let draggedMealId = null;
+      let activeDropZone = null;
+
+      const clearDropHighlight = () => {
+        if (activeDropZone) {
+          activeDropZone.classList.remove('ring-2', 'ring-emerald-500', 'bg-emerald-50/70', 'border-emerald-400');
+          activeDropZone = null;
+        }
+      };
+
+      document.addEventListener('dragstart', (e) => {
+        const card = e.target.closest('.meal-card[data-meal-id]');
+        if (!card) return;
+        draggedMealId = card.getAttribute('data-meal-id');
+        card.classList.add('opacity-50');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', draggedMealId);
+        }
+      });
+
+      document.addEventListener('dragend', (e) => {
+        const card = e.target.closest('.meal-card[data-meal-id]');
+        if (card) card.classList.remove('opacity-50');
+        draggedMealId = null;
+        clearDropHighlight();
+      });
+
+      document.addEventListener('dragover', (e) => {
+        if (!draggedMealId) return;
+        const zone = e.target.closest('.meal-drop-zone[data-drop-day], .meal-day-dropzone[data-drop-day]');
+        if (!zone) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        if (activeDropZone !== zone) {
+          clearDropHighlight();
+          activeDropZone = zone;
+          zone.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-50/70', 'border-emerald-400');
+        }
+      });
+
+      document.addEventListener('dragleave', (e) => {
+        if (!activeDropZone) return;
+        const zone = e.target.closest('.meal-drop-zone[data-drop-day], .meal-day-dropzone[data-drop-day]');
+        if (zone && zone === activeDropZone && !zone.contains(e.relatedTarget)) {
+          clearDropHighlight();
+        }
+      });
+
+      document.addEventListener('drop', (e) => {
+        const zone = e.target.closest('.meal-drop-zone[data-drop-day], .meal-day-dropzone[data-drop-day]');
+        const mealId = draggedMealId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+        clearDropHighlight();
+        draggedMealId = null;
+        if (!zone || !mealId) return;
+        e.preventDefault();
+
+        const targetDay = Number(zone.getAttribute('data-drop-day'));
+        const targetSlot = zone.getAttribute('data-drop-slot');
+        const meal = state.meals.find((m) => m.id === mealId);
+        if (!meal || !targetDay) return;
+
+        const nextSlot = targetSlot || meal.slot;
+        if (meal.day === targetDay && meal.slot === nextSlot) return;
+
+        state.meals = state.meals.map((m) =>
+          m.id === mealId ? { ...m, day: targetDay, slot: nextSlot } : m
+        );
+        renderAll();
+        const slotLabel = MEAL_SLOTS.find((s) => s.id === nextSlot)?.label || nextSlot;
+        showToast(`Moved "${meal.name}" to Day ${targetDay} (${slotLabel})`);
+      });
 
       const menuBtn = document.getElementById('share-menu-btn');
       const menu = document.getElementById('share-dropdown-menu');
