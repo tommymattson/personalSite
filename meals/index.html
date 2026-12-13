@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Meal Planner &amp; Grocery List</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Styles & Print Media Rules for Clean Paper / Save as PDF -->
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+    }
+
+    @media print {
+      @page {
+        margin: 0.5in;
+        size: portrait;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+      .print-avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="no-print hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl items-center gap-2.5 text-sm font-medium transition-all">
+    <span class="text-amber-400" id="toast-icon"></span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE APPLICATION SHELL (Hidden during printing)                -->
+  <!-- ===================================================================== -->
+  <div class="no-print pb-16">
+
+    <!-- Top Hero Header -->
+    <header class="bg-gradient-to-r from-emerald-900 via-teal-800 to-emerald-900 text-white shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+
+          <!-- Brand, Days/Nights Pill & Editable Plan Title -->
+          <div class="space-y-2 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-emerald-50 text-xs font-semibold tracking-wide uppercase">
+                <span id="header-utensils-icon" class="text-amber-300 flex items-center"></span>
+                <span>Family Meal Planner &amp; Grocery List</span>
+              </div>
+
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold tracking-wide">
+                <span id="badge-days-text">7 Days</span>
+                <span class="opacity-60">&bull;</span>
+                <span id="badge-nights-text">6 Nights</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <span id="header-pin-icon" class="text-amber-300 flex-shrink-0"></span>
+              <input
+                id="plan-title-input"
+                type="text"
+                placeholder="Enter Meal Plan Name (e.g., Weekly Home Meals or Cabin Stay)..."
+                aria-label="Meal Plan Name"
+                class="bg-transparent border-b-2 border-white/30 focus:border-amber-300 focus:outline-none text-2xl sm:text-3xl font-bold text-white placeholder-emerald-200/70 w-full sm:w-auto sm:min-w-[360px] pb-0.5 transition-colors rounded-none"
+              />
+            </div>
+
+            <p id="header-date-range" class="text-xs sm:text-sm text-emerald-100/90 font-medium flex items-center gap-1.5"></p>
+          </div>
+
+          <!-- Start Date, End Date, Calculated Span & Share/Export Controls -->
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-3.5 py-2">
+              <label for="plan-start-date" class="block text-[11px] uppercase tracking-wider text-emerald-100 font-semibold">
+                Start Date
+              </label>
+              <input
+                id="plan-start-date"
+                type="date"
+                class="bg-transparent text-white text-sm font-semibold focus:outline-none mt-0.5 cursor-pointer [color-scheme:dark]"
+              />
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-3.5 py-2">
+              <label for="plan-end-date" class="block text-[11px] uppercase tracking-wider text-emerald-100 font-semibold">
+                End Date
+              </label>
+              <input
+                id="plan-end-date"
+                type="date"
+                class="bg-transparent text-white text-sm font-semibold focus:outline-none mt-0.5 cursor-pointer [color-scheme:dark]"
+              />
+            </div>
+
+            <div class="bg-emerald-950/45 border border-amber-300/30 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] uppercase tracking-wider text-amber-200 font-semibold">
+                Plan Span
+              </div>
+              <div id="plan-length-card-text" class="text-sm sm:text-base font-extrabold text-white mt-0.5 whitespace-nowrap">
+                7 Days &bull; 6 Nights
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="load-plan-file-btn"
+              title="Load a saved meal plan .json file"
+              class="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              <span id="header-upload-icon"></span>
+              <span>Load File</span>
+            </button>
+            <input id="load-plan-file-input" type="file" accept=".json,application/json" class="hidden" />
+
+            <!-- Consolidated Share, Text Copy, Print/PDF & Save File Dropdown -->
+            <div id="share-dropdown-container" class="relative">
+              <button
+                type="button"
+                id="share-menu-btn"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="share-dropdown-menu"
+                title="Share link, copy grocery text, print/save PDF, or save file"
+                class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm transition cursor-pointer shadow-lg"
+              >
+                <span id="header-share-icon" class="text-slate-900"></span>
+                <span>Share</span>
+                <span id="header-share-chevron" class="text-slate-800 flex items-center"></span>
+              </button>
+
+              <div
+                id="share-dropdown-menu"
+                role="menu"
+                class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-white text-slate-800 shadow-xl border border-slate-200 py-1.5 z-40 overflow-hidden"
+              >
+                <button
+                  type="button"
+                  id="share-link-btn"
+                  role="menuitem"
+                  class="w-full px-4 py-2.5 text-left text-xs sm:text-sm hover:bg-emerald-50 flex items-start gap-3 transition cursor-pointer"
+                >
+                  <span id="menu-share-link-icon" class="text-emerald-700 mt-0.5 flex-shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900">Share Link (#meals=...)</div>
+                    <div class="text-[11px] text-slate-500 leading-snug">Copy link to text or open on another device</div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  id="copy-text-btn"
+                  role="menuitem"
+                  class="w-full px-4 py-2.5 text-left text-xs sm:text-sm hover:bg-emerald-50 flex items-start gap-3 transition cursor-pointer"
+                >
+                  <span id="menu-copy-text-icon" class="text-emerald-700 mt-0.5 flex-shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900">Copy Grocery Text</div>
+                    <div class="text-[11px] text-slate-500 leading-snug">Paste aisle checklist into SMS or chat</div>
+                  </div>
+                </button>
+
+                <div class="my-1 border-t border-slate-100"></div>
+
+                <button
+                  type="button"
+                  id="header-print-btn"
+                  role="menuitem"
+                  class="w-full px-4 py-2.5 text-left text-xs sm:text-sm hover:bg-amber-50 flex items-start gap-3 transition cursor-pointer"
+                >
+                  <span id="menu-print-icon" class="text-amber-700 mt-0.5 flex-shrink-0"></span>
+                  <div class="min-w-0">
+                    <div id="header-print-btn-text" class="font-bold text-slate-900">Print / Save PDF</div>
+                    <div class="text-[11px] text-slate-500 leading-snug">Print meals, grocery list, or both</div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  id="save-plan-file-btn"
+                  role="menuitem"
+                  class="w-full px-4 py-2.5 text-left text-xs sm:text-sm hover:bg-slate-50 flex items-start gap-3 transition cursor-pointer"
+                >
+                  <span id="menu-save-file-icon" class="text-slate-600 mt-0.5 flex-shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900">Save Meal Plan (.json)</div>
+                    <div class="text-[11px] text-slate-500 leading-snug">Download a backup file to reopen later</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="open-help-modal-btn"
+              title="How to use this meal planner"
+              aria-label="How to use this meal planner"
+              class="inline-flex items-center gap-1.5 px-3 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              <span id="header-help-icon"></span>
+              <span class="hidden sm:inline">Help</span>
+            </button>
+
+            <button
+              type="button"
+              id="open-reset-modal-btn"
+              title="Reset or load sample meal plan"
+              class="p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white transition cursor-pointer"
+            ></button>
+          </div>
+        </div>
+
+        <!-- Shared Link Imported Notice Banner -->
+        <div
+          id="shared-link-banner"
+          class="hidden mt-4 px-4 py-3 rounded-xl bg-amber-400/20 border border-amber-300/50 text-amber-50 flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm"
+        >
+          <div class="flex items-center gap-2">
+            <span id="shared-banner-icon" class="text-amber-300 flex-shrink-0"></span>
+            <span id="shared-link-banner-text"></span>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button
+              type="button"
+              id="keep-shared-plan-btn"
+              class="px-3 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 font-bold text-xs transition cursor-pointer"
+            >Keep &amp; Dismiss</button>
+            <button
+              type="button"
+              id="revert-shared-plan-btn"
+              class="hidden px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/25 transition cursor-pointer"
+            >Revert Previous Plan</button>
+          </div>
+        </div>
+
+        <!-- Grocery Readiness Progress Bar & Auto-Save Status -->
+        <div class="mt-6 pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-sm font-medium text-emerald-50">Grocery Shopping Progress:</span>
+            <span id="grocery-progress-label" class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-bold">
+              0 / 0 items got (0%)
+            </span>
+            <span id="meals-count-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-100 text-xs font-semibold"></span>
+            <span id="autosave-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/45 border border-emerald-300/25 text-emerald-100 text-[11px] font-medium"></span>
+          </div>
+          <div class="w-full sm:w-72 h-2.5 bg-emerald-950/50 rounded-full overflow-hidden">
+            <div id="grocery-progress-bar" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+      <!-- Household Eaters & Dietary Notes Strip -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2">
+            <span id="members-section-icon" class="text-emerald-700"></span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-800">
+              Household Eaters &amp; Dietary Notes
+            </h2>
+            <span class="text-xs text-slate-500 hidden sm:inline">
+              (Keep track of preferences, allergies, or snack notes for everyone)
+            </span>
+          </div>
+          <button
+            type="button"
+            id="add-member-btn"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs sm:text-sm border border-emerald-200 transition cursor-pointer"
+          ></button>
+        </div>
+
+        <div id="members-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"></div>
+      </section>
+
+      <!-- Navigation Tabs & Slot Toggles -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3">
+        <div id="nav-tabs-container" class="flex flex-wrap items-center gap-2"></div>
+
+        <div id="slot-toggles-bar" class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="text-slate-500 font-semibold mr-1">Meal Slots:</span>
+        </div>
+      </div>
+
+      <!-- Dynamic Workspace: Print Preview OR Meal/Grocery Planner -->
+      <div id="print-preview-workspace" class="hidden space-y-6"></div>
+
+      <div id="planner-workspace" class="space-y-6"></div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DEDICATED PRINT-ONLY ROOT (Rendered cleanly to Paper / Save as PDF)   -->
+  <!-- ===================================================================== -->
+  <div id="print-only-root" class="hidden print-only"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS CONTAINER                                                      -->
+  <!-- ===================================================================== -->
+  <div id="modal-backdrop" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm items-center justify-center p-4">
+    <div id="modal-card" class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    // --- Architectural Planning & State Model ---
+    // 1. Plan & Dates: startDate, endDate, computed days/nights, optional arrival/store note, and active meal slots (Breakfast, Lunch, Dinner, Snacks).
+    // 2. Household Eaters: family/guest profiles with avatar, color tag, and dietary note (e.g., Gluten-free, Nut-free, No spicy).
+    // 3. Meals & Ingredients: planned meals per day & slot (plus reusable meal templates) with optional recipeUrl, linked ingredients (name, qty, unit, aisle, optional pantry flag) and serving multiplier, plus standalone/custom grocery items.
+    // 4. Sharing & Export: localStorage auto-save, #meals= URL hash share links, plain-text grocery copy, .json file save/load, and customizable Print/PDF layouts.
+
+    const ICONS = {
+      utensils: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+      pin: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+      calendar: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>',
+      calendarDays: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>',
+      shoppingCart: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>',
+      shoppingCartSm: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>',
+      printer: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>',
+      rotateCcw: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+      users: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      userPlus: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>',
+      plus: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+      plusSm: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+      sparkles: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>',
+      check: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+      checkSm: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+      edit: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>',
+      trash: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+      x: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+      download: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
+      upload: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>',
+      share: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>',
+      chevronDown: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+      messageSquare: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+      helpCircle: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
+      externalLink: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>'
+    };
+
+    const MEMBER_COLORS = [
+      { id: 'emerald', name: 'Herb Emerald', bg: 'bg-emerald-100', text: 'text-emerald-800', border: 'border-emerald-300', accent: 'bg-emerald-600', ring: 'ring-emerald-500' },
+      { id: 'amber', name: 'Citrus Amber', bg: 'bg-amber-100', text: 'text-amber-800', border: 'border-amber-300', accent: 'bg-amber-500', ring: 'ring-amber-500' },
+      { id: 'sky', name: 'Berry Sky', bg: 'bg-sky-100', text: 'text-sky-800', border: 'border-sky-300', accent: 'bg-sky-600', ring: 'ring-sky-500' },
+      { id: 'rose', name: 'Tomato Rose', bg: 'bg-rose-100', text: 'text-rose-800', border: 'border-rose-300', accent: 'bg-rose-500', ring: 'ring-rose-500' },
+      { id: 'indigo', name: 'Plum Indigo', bg: 'bg-indigo-100', text: 'text-indigo-800', border: 'border-indigo-300', accent: 'bg-indigo-600', ring: 'ring-indigo-500' },
+      { id: 'slate', name: 'Kitchen Slate', bg: 'bg-slate-200', text: 'text-slate-800', border: 'border-slate-300', accent: 'bg-slate-700', ring: 'ring-slate-500' }
+    ];
+
+    const MEAL_SLOTS = [
+      { id: 'breakfast', label: 'Breakfast', short: 'Breakfast' },
+      { id: 'lunch', label: 'Lunch', short: 'Lunch' },
+      { id: 'dinner', label: 'Dinner', short: 'Dinner' },
+      { id: 'snacks', label: 'Snacks', short: 'Snacks' }
+    ];
+
+    const MEAL_TYPES = ['Meal', 'Leftovers', 'Dine Out'];
+
+    const AISLES = [
+      { id: 'produce', label: 'Produce', badge: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+      { id: 'meat', label: 'Meat & Seafood', badge: 'bg-rose-50 text-rose-800 border-rose-200' },
+      { id: 'dairy', label: 'Dairy & Refrigerated', badge: 'bg-sky-50 text-sky-800 border-sky-200' },
+      { id: 'pantry', label: 'Pantry & Dry Goods', badge: 'bg-amber-50 text-amber-800 border-amber-200' },
+      { id: 'bakery', label: 'Bakery & Bread', badge: 'bg-orange-50 text-orange-800 border-orange-200' },
+      { id: 'frozen', label: 'Frozen', badge: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+      { id: 'snacks', label: 'Snacks & Beverages', badge: 'bg-purple-50 text-purple-800 border-purple-200' },
+      { id: 'other', label: 'Other / Household', badge: 'bg-slate-100 text-slate-700 border-slate-200' }
+    ];
+
+    const STARTER_MEAL_TEMPLATES = [
+      {
+        name: 'Taco Night',
+        slot: 'dinner',
+        mealType: 'Meal',
+        recipeUrl: '',
+        notes: 'Set out toppings separately',
+        ingredients: [
+          { name: 'Ground turkey or beef', qty: 1.5, unit: 'lb', aisle: 'meat' },
+          { name: 'Tortillas', qty: 1, unit: 'pack', aisle: 'bakery' },
+          { name: 'Salsa & shredded cheese', qty: 1, unit: 'set', aisle: 'dairy' },
+          { name: 'Lettuce & tomatoes', qty: 1, unit: 'set', aisle: 'produce' }
+        ]
+      },
+      {
+        name: 'Overnight Oats',
+        slot: 'breakfast',
+        mealType: 'Meal',
+        recipeUrl: '',
+        notes: 'Prep jars the night before',
+        ingredients: [
+          { name: 'Rolled oats', qty: 2, unit: 'cups', aisle: 'pantry' },
+          { name: 'Milk or milk alternative', qty: 2, unit: 'cups', aisle: 'dairy' },
+          { name: 'Berries or bananas', qty: 1, unit: 'bunch', aisle: 'produce' }
+        ]
+      },
+      {
+        name: 'Sheet-Pan Chicken & Veggies',
+        slot: 'dinner',
+        mealType: 'Meal',
+        recipeUrl: '',
+        notes: 'Easy one-pan cleanup',
+        ingredients: [
+          { name: 'Chicken breasts or thighs', qty: 2, unit: 'lb', aisle: 'meat' },
+          { name: 'Broccoli or baby potatoes', qty: 1.5, unit: 'lb', aisle: 'produce' },
+          { name: 'Olive oil & seasoning', qty: 1, unit: 'pantry', aisle: 'pantry' }
+        ]
+      },
+      {
+        name: 'Turkey & Cheese Wraps / Sandwiches',
+        slot: 'lunch',
+        mealType: 'Meal',
+        recipeUrl: '',
+        notes: 'Pack with fruit & crunch',
+        ingredients: [
+          { name: 'Bread or wraps', qty: 1, unit: 'loaf/pack', aisle: 'bakery' },
+          { name: 'Sliced deli meat & cheese', qty: 1, unit: 'pack', aisle: 'dairy' },
+          { name: 'Apples or baby carrots', qty: 1, unit: 'bag', aisle: 'produce' }
+        ]
+      },
+      {
+        name: 'Pasta & Marinara',
+        slot: 'dinner',
+        mealType: 'Meal',
+        recipeUrl: '',
+        notes: '',
+        ingredients: [
+          { name: 'Pasta', qty: 1, unit: 'box', aisle: 'pantry' },
+          { name: 'Marinara sauce', qty: 1, unit: 'jar', aisle: 'pantry' },
+          { name: 'Salad greens', qty: 1, unit: 'bag', aisle: 'produce' }
+        ]
+      },
+      {
+        name: 'Leftovers Night',
+        slot: 'dinner',
+        mealType: 'Leftovers',
+        recipeUrl: '',
+        notes: 'Reheat & clear fridge',
+        ingredients: []
+      }
+    ];
+
+    const AVATAR_OPTIONS = ['👨‍👩‍👧‍👦', '👦', '👧', '🧑', '👩', '👨', '👶', '👵', '👴', '🥗', '🥞', '🍎'];
+
+    // --- Safe HTML & Date Utilities ---
+    const escapeHtml = (str) => {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    };
+
+    const parseLocalDate = (dateStr) => {
+      if (!dateStr) return null;
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return null;
+      return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    };
+
+    const toDateInputString = (dateObj) => {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
+
+    const addDaysToDateStr = (dateStr, daysToAdd) => {
+      const d = parseLocalDate(dateStr) || new Date();
+      d.setDate(d.getDate() + daysToAdd);
+      return toDateInputString(d);
+    };
+
+    const calculateDaysAndNights = (startDateStr, endDateStr) => {
+      const start = parseLocalDate(startDateStr);
+      const end = parseLocalDate(endDateStr);
+      if (!start || !end) return { days: 1, nights: 0 };
+      const diffMs = end.getTime() - start.getTime();
+      const nights = Math.max(0, Math.round(diffMs / (1000 * 60 * 60 * 24)));
+      return { days: nights + 1, nights };
+    };
+
+    const formatDayDate = (startDateStr, dayNumber) => {
+      const date = parseLocalDate(startDateStr);
+      if (!date) return '';
+      date.setDate(date.getDate() + (dayNumber - 1));
+      return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    };
+
+    const getMemberColor = (colorId) => MEMBER_COLORS.find((c) => c.id === colorId) || MEMBER_COLORS[0];
+    const getAisleMeta = (aisleId) => AISLES.find((a) => a.id === aisleId) || AISLES[AISLES.length - 1];
+
+    // Allow only safe http(s) recipe URLs so meal cards never execute javascript: links
+    const sanitizeRecipeUrl = (rawUrl) => {
+      if (!rawUrl || typeof rawUrl !== 'string') return '';
+      const trimmed = rawUrl.trim();
+      if (!trimmed) return '';
+      const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      try {
+        const parsed = new URL(candidate);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return parsed.href;
+        }
+        return '';
+      } catch (err) {
+        return '';
+      }
+    };
+
+    // --- Default Sample Week (7 Days • 6 Nights) ---
+    const getSamplePlan = () => ({
+      title: 'Weekly Family Meals',
+      startDate: '2026-12-14',
+      endDate: '2026-12-20',
+      days: 7,
+      nights: 6,
+      storeStopNote: 'Main grocery run on Sunday',
+      activeSlots: { breakfast: true, lunch: true, dinner: true, snacks: true }
+    });
+
+    const getSampleMembers = () => [
+      { id: 'shared', name: 'Everyone', avatar: '👨‍👩‍👧‍👦', colorId: 'slate', dietaryNote: 'Balanced family meals' },
+      { id: 'm1', name: 'Tommy', avatar: '👦', colorId: 'emerald', dietaryNote: 'Loves fruit & crunchy snacks' },
+      { id: 'm2', name: 'Lexi', avatar: '👧', colorId: 'sky', dietaryNote: 'Prefers mild flavors' },
+      { id: 'm3', name: 'Josiah', avatar: '🧑', colorId: 'amber', dietaryNote: 'Big appetite / extra protein' }
+    ];
+
+    const getSampleMeals = () => [
+      {
+        id: 'ml_1',
+        day: 1,
+        slot: 'breakfast',
+        name: 'Pancakes, Eggs & Fruit Bowl',
+        mealType: 'Meal',
+        servingsMultiplier: 1,
+        recipeUrl: '',
+        notes: 'Great weekend start',
+        ingredients: [
+          { id: 'ing_1', name: 'Pancake mix', qty: 1, unit: 'box', aisle: 'pantry', haveAtHome: false },
+          { id: 'ing_2', name: 'Eggs', qty: 1, unit: 'dozen', aisle: 'dairy', haveAtHome: false },
+          { id: 'ing_3', name: 'Strawberries & bananas', qty: 1, unit: 'set', aisle: 'produce', haveAtHome: false }
+        ]
+      },
+      {
+        id: 'ml_2',
+        day: 1,
+        slot: 'dinner',
+        name: 'Sheet-Pan Chicken & Roasted Veggies',
+        mealType: 'Meal',
+        servingsMultiplier: 1,
+        recipeUrl: '',
+        notes: 'Extra chicken for lunch wraps',
+        ingredients: [
+          { id: 'ing_4', name: 'Boneless chicken thighs', qty: 2, unit: 'lb', aisle: 'meat', haveAtHome: false },
+          { id: 'ing_5', name: 'Baby potatoes & broccoli', qty: 2, unit: 'lb', aisle: 'produce', haveAtHome: false }
+        ]
+      },
+      {
+        id: 'ml_3',
+        day: 2,
+        slot: 'breakfast',
+        name: 'Overnight Oats with Berries',
+        mealType: 'Meal',
+        servingsMultiplier: 1,
+        recipeUrl: '',
+        notes: '',
+        ingredients: [
+          { id: 'ing_6', name: 'Rolled oats', qty: 1, unit: 'canister', aisle: 'pantry', haveAtHome: true },
+          { id: 'ing_7', name: 'Milk', qty: 0.5, unit: 'gallon', aisle: 'dairy', haveAtHome: false }
+        ]
+      },
+      {
+        id: 'ml_4',
+        day: 2,
+        slot: 'lunch',
+        name: 'Chicken & Cheese Wraps',
+        mealType: 'Meal',
+        servingsMultiplier: 1,
+        recipeUrl: '',
+        notes: 'Uses leftovers from Day 1 dinner',
+        ingredients: [
+          { id: 'ing_8', name: 'Flour tortillas', qty: 1, unit: 'pack', aisle: 'bakery', haveAtHome: false },
+          { id: 'ing_9', name: 'Shredded cheddar', qty: 1, unit: 'bag', aisle: 'dairy', haveAtHome: false }
+        ]
+      },
+      {
+        id: 'ml_5',
+        day: 2,
+        slot: 'dinner',
+        name: 'Family Taco Night',
+        mealType: 'Meal',
+        servingsMultiplier: 1,
+        recipeUrl: '',
+        notes: 'Mild salsa for Lexi, extra meat for Josiah',
+        ingredients: [
+          { id: 'ing_10', name: 'Ground beef or turkey', qty: 1.5, unit: 'lb', aisle: 'meat', haveAtHome: false },
+          { id: 'ing_11', name: 'Salsa, sour cream & lettuce', qty: 1, unit: 'set', aisle: 'produce', haveAtHome: false }
+        ]
+      },
+      {
+        id: 'ml_6',
+        day: 3,
+        slot: 'dinner',
+        name: 'Pasta Marinara & Garlic Bread',
+        mealType: 'Meal',
+        servingsMultiplier: 1,
+        recipeUrl: '',
+        notes: '',
+        ingredients: [
+          { id: 'ing_12', name: 'Penne or spaghetti', qty: 1, unit: 'box', aisle: 'pantry', haveAtHome: false },
+          { id: 'ing_13', name: 'Marinara sauce', qty: 1, unit: 'jar', aisle: 'pantry', haveAtHome: false },
+          { name: 'Garlic bread loaf', qty: 1, unit: 'loaf', aisle: 'bakery', haveAtHome: false }
+        ]
+      },
+      {
+        id: 'ml_7',
+        day: 4,
+        slot: 'dinner',
+        name: 'Leftovers & Salad Night',
+        mealType: 'Leftovers',
+        servingsMultiplier: 1,
+        recipeUrl: '',
+        notes: '',
+        ingredients: [
+          { id: 'ing_15', name: 'Mixed salad greens', qty: 1, unit: 'bag', aisle: 'produce', haveAtHome: false }
+        ]
+      }
+    ];
+
+    const getSampleCustomGroceries = () => [
+      { id: 'cg_1', name: 'Apple slices, string cheese & pretzels', qty: 1, unit: 'pack', aisle: 'snacks', checked: false, notes: 'After-school snacks for Tommy & Lexi' },
+      { id: 'cg_2', name: 'Sparkling water & juice boxes', qty: 2, unit: 'packs', aisle: 'snacks', checked: false, notes: '' },
+      { id: 'cg_3', name: 'Paper towels & dish soap', qty: 1, unit: 'set', aisle: 'other', checked: true, notes: '' }
+    ];
+
+    // --- State & Persistence (#meals= hash + localStorage) ---
+    const STORAGE_KEY = 'family_meal_planner_grocery_v1';
+    const HASH_PREFIX = '#meals=';
+
+    let state = {
+      plan: getSamplePlan(),
+      members: getSampleMembers(),
+      meals: getSampleMeals(),
+      customGroceries: getSampleCustomGroceries(),
+      templates: STARTER_MEAL_TEMPLATES.map((t, idx) => ({ ...t, id: `tpl_${idx}` })),
+      checkedIngredientKeys: {},
+      activeView: 'meals', // 'meals' | 'grocery' | 'print-preview'
+      selectedAisleFilter: 'all',
+      hideBoughtInGrocery: false,
+      hidePantryInGrocery: false,
+      grocerySearch: '',
+      printMode: 'both', // 'both' | 'grocery-only' | 'meals-only'
+      printShowBought: true,
+      printPageBreakBetween: false,
+      sharedBannerVisible: false,
+      sharedBannerText: '',
+      previousBackupBeforeShare: null
+    };
+
+    const normalizePayload = (raw) => {
+      if (!raw || typeof raw.plan !== 'object' || !Array.isArray(raw.members) || !Array.isArray(raw.meals)) {
+        return null;
+      }
+
+      const startDate =
+        typeof raw.plan.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.plan.startDate)
+          ? raw.plan.startDate
+          : toDateInputString(new Date());
+      let endDate =
+        typeof raw.plan.endDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.plan.endDate)
+          ? raw.plan.endDate
+          : addDaysToDateStr(startDate, 6);
+      if (endDate < startDate) endDate = startDate;
+      const { days, nights } = calculateDaysAndNights(startDate, endDate);
+
+      const slotsObj = raw.plan.activeSlots && typeof raw.plan.activeSlots === 'object' ? raw.plan.activeSlots : {};
+      const activeSlots = {
+        breakfast: slotsObj.breakfast !== false,
+        lunch: slotsObj.lunch !== false,
+        dinner: slotsObj.dinner !== false,
+        snacks: slotsObj.snacks !== false
+      };
+      if (!activeSlots.breakfast && !activeSlots.lunch && !activeSlots.dinner && !activeSlots.snacks) {
+        activeSlots.dinner = true;
+      }
+
+      const cleanMembers = raw.members
+        .filter((m) => m && typeof m.name === 'string' && m.name.trim())
+        .map((m, idx) => ({
+          id: typeof m.id === 'string' ? m.id : `m_${idx}`,
+          name: m.name.trim(),
+          avatar: typeof m.avatar === 'string' ? m.avatar : '🧑',
+          colorId: typeof m.colorId === 'string' ? m.colorId : 'emerald',
+          dietaryNote: typeof m.dietaryNote === 'string' ? m.dietaryNote : ''
+        }));
+
+      const validAisles = new Set(AISLES.map((a) => a.id));
+      const validSlots = new Set(MEAL_SLOTS.map((s) => s.id));
+
+      const cleanMeals = raw.meals
+        .filter((ml) => ml && typeof ml.name === 'string' && ml.name.trim())
+        .map((ml, idx) => {
+          const dNum = Math.min(Math.max(1, Number(ml.day) || 1), days);
+          const slotId = validSlots.has(ml.slot) ? ml.slot : 'dinner';
+          const ingList = Array.isArray(ml.ingredients)
+            ? ml.ingredients
+                .filter((ing) => ing && typeof ing.name === 'string' && ing.name.trim())
+                .map((ing, iIdx) => ({
+                  id: typeof ing.id === 'string' ? ing.id : `ing_${idx}_${iIdx}`,
+                  name: ing.name.trim(),
+                  qty: Math.max(0.25, Number(ing.qty) || 1),
+                  unit: typeof ing.unit === 'string' ? ing.unit : '',
+                  aisle: validAisles.has(ing.aisle) ? ing.aisle : 'other',
+                  haveAtHome: Boolean(ing.haveAtHome)
+                }))
+            : [];
+
+          return {
+            id: typeof ml.id === 'string' ? ml.id : `meal_${idx}`,
+            day: dNum,
+            slot: slotId,
+            name: ml.name.trim(),
+            mealType: MEAL_TYPES.includes(ml.mealType) ? ml.mealType : 'Meal',
+            servingsMultiplier: Math.max(0.5, Number(ml.servingsMultiplier) || 1),
+            recipeUrl: sanitizeRecipeUrl(ml.recipeUrl),
+            notes: typeof ml.notes === 'string' ? ml.notes : '',
+            ingredients: ingList
+          };
+        });
+
+      const cleanCustom = Array.isArray(raw.customGroceries)
+        ? raw.customGroceries
+            .filter((cg) => cg && typeof cg.name === 'string' && cg.name.trim())
+            .map((cg, idx) => ({
+              id: typeof cg.id === 'string' ? cg.id : `cg_${idx}`,
+              name: cg.name.trim(),
+              qty: Math.max(0.25, Number(cg.qty) || 1),
+              unit: typeof cg.unit === 'string' ? cg.unit : '',
+              aisle: validAisles.has(cg.aisle) ? cg.aisle : 'other',
+              checked: Boolean(cg.checked),
+              notes: typeof cg.notes === 'string' ? cg.notes : ''
+            }))
+        : [];
+
+      const cleanTemplates = Array.isArray(raw.templates) && raw.templates.length > 0
+        ? raw.templates
+            .filter((t) => t && typeof t.name === 'string' && t.name.trim())
+            .map((t, idx) => ({
+              id: typeof t.id === 'string' ? t.id : `tpl_${idx}`,
+              name: t.name.trim(),
+              slot: validSlots.has(t.slot) ? t.slot : 'dinner',
+              mealType: MEAL_TYPES.includes(t.mealType) ? t.mealType : 'Meal',
+              recipeUrl: sanitizeRecipeUrl(t.recipeUrl),
+              notes: typeof t.notes === 'string' ? t.notes : '',
+              ingredients: Array.isArray(t.ingredients)
+                ? t.ingredients.map((i) => ({
+                    name: String(i.name || '').trim(),
+                    qty: Math.max(0.25, Number(i.qty) || 1),
+                    unit: String(i.unit || ''),
+                    aisle: validAisles.has(i.aisle) ? i.aisle : 'other'
+                  }))
+                : []
+            }))
+        : STARTER_MEAL_TEMPLATES.map((t, idx) => ({ ...t, id: `tpl_${idx}` }));
+
+      return {
+        plan: {
+          title: typeof raw.plan.title === 'string' ? raw.plan.title : 'Family Meal Plan',
+          startDate,
+          endDate,
+          days,
+          nights,
+          storeStopNote: typeof raw.plan.storeStopNote === 'string' ? raw.plan.storeStopNote : '',
+          activeSlots
+        },
+        members: cleanMembers.length > 0 ? cleanMembers : getSampleMembers(),
+        meals: cleanMeals,
+        customGroceries: cleanCustom,
+        templates: cleanTemplates,
+        checkedIngredientKeys:
+          raw.checkedIngredientKeys && typeof raw.checkedIngredientKeys === 'object'
+            ? raw.checkedIngredientKeys
+            : {}
+      };
+    };
+
+    const buildSnapshot = () => ({
+      v: 1,
+      plan: state.plan,
+      members: state.members,
+      meals: state.meals,
+      customGroceries: state.customGroceries,
+      templates: state.templates,
+      checkedIngredientKeys: state.checkedIngredientKeys
+    });
+
+    const encodeStateToHash = () => {
+      const jsonStr = JSON.stringify(buildSnapshot());
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return `${HASH_PREFIX}${b64}`;
+    };
+
+    const decodeStateFromHash = (hashStr) => {
+      if (!hashStr || !hashStr.startsWith(HASH_PREFIX)) return null;
+      const enc = hashStr.slice(HASH_PREFIX.length);
+      if (!enc || enc.length > 250000) return null;
+      try {
+        let b64 = enc.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4 !== 0) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        return normalizePayload(parsed);
+      } catch (err) {
+        console.warn('Could not decode #meals= hash:', err);
+        return null;
+      }
+    };
+
+    const syncUrlHash = () => {
+      const nextHash = encodeStateToHash();
+      try {
+        if (window.location.hash !== nextHash) history.replaceState(null, '', nextHash);
+        return `${window.location.origin}${window.location.pathname}${window.location.search}${nextHash}`;
+      } catch (err) {
+        window.location.hash = nextHash;
+        return `${window.location.href.split('#')[0]}${nextHash}`;
+      }
+    };
+
+    const applyPayload = (norm, opts = {}) => {
+      state.plan = norm.plan;
+      state.members = norm.members;
+      state.meals = norm.meals;
+      state.customGroceries = norm.customGroceries;
+      state.templates = norm.templates;
+      state.checkedIngredientKeys = norm.checkedIngredientKeys || {};
+      if (opts.fromSharedLink) {
+        state.sharedBannerVisible = true;
+        state.sharedBannerText = `Loaded "${state.plan.title}" (${state.plan.days} Days • ${state.meals.length} meals) from a shared link.`;
+        state.previousBackupBeforeShare = opts.previousBackup || null;
+      }
+    };
+
+    let hadLocalSave = false;
+    let initialLocalSnap = null;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const norm = normalizePayload(JSON.parse(saved));
+        if (norm) {
+          hadLocalSave = true;
+          initialLocalSnap = {
+            plan: norm.plan,
+            members: norm.members,
+            meals: norm.meals,
+            customGroceries: norm.customGroceries,
+            templates: norm.templates,
+            checkedIngredientKeys: norm.checkedIngredientKeys
+          };
+          applyPayload(norm);
+        }
+      }
+    } catch (err) {
+      console.warn('localStorage read failed:', err);
+    }
+
+    let pendingShared = null;
+    let hashFailed = false;
+    if (window.location.hash && window.location.hash.startsWith(HASH_PREFIX)) {
+      const decoded = decodeStateFromHash(window.location.hash);
+      if (decoded) {
+        if (!hadLocalSave) {
+          applyPayload(decoded, { fromSharedLink: true });
+        } else {
+          pendingShared = { normalized: decoded, previousBackup: initialLocalSnap || buildSnapshot() };
+        }
+      } else {
+        hashFailed = true;
+      }
+    }
+
+    const saveToStorage = () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSnapshot()));
+        const badge = document.getElementById('autosave-status-badge');
+        if (badge) {
+          const t = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          badge.innerHTML = `${ICONS.checkSm}<span>Auto-saved (${escapeHtml(t)})</span>`;
+        }
+      } catch (err) {
+        console.warn('localStorage save failed:', err);
+      }
+    };
+
+    // --- Consolidated Grocery List Builder ---
+    const formatQtyUnit = (qty, unit) => {
+      const rounded = Math.round(qty * 100) / 100;
+      const qStr = rounded === 0 ? '' : String(rounded);
+      return `${qStr}${unit ? ` ${unit}` : ''}`.trim();
+    };
+
+    const getConsolidatedGroceryItems = () => {
+      const grouped = new Map();
+
+      state.meals.forEach((meal) => {
+        if (meal.mealType === 'Dine Out') return;
+        const mult = meal.servingsMultiplier || 1;
+        (meal.ingredients || []).forEach((ing) => {
+          if (!ing.name) return;
+          const unitNorm = (ing.unit || '').trim().toLowerCase();
+          const key = `meal::${ing.name.trim().toLowerCase()}::${unitNorm}::${ing.aisle || 'other'}`;
+          const scaledQty = (Number(ing.qty) || 1) * mult;
+
+          if (!grouped.has(key)) {
+            grouped.set(key, {
+              key,
+              isCustom: false,
+              name: ing.name.trim(),
+              qty: scaledQty,
+              unit: (ing.unit || '').trim(),
+              aisle: ing.aisle || 'other',
+              haveAtHome: Boolean(ing.haveAtHome),
+              checked: Boolean(state.checkedIngredientKeys[key]),
+              sources: [meal.name],
+              notes: ''
+            });
+          } else {
+            const entry = grouped.get(key);
+            entry.qty += scaledQty;
+            if (!entry.sources.includes(meal.name)) entry.sources.push(meal.name);
+            entry.haveAtHome = entry.haveAtHome && Boolean(ing.haveAtHome);
+          }
+        });
+      });
+
+      const list = Array.from(grouped.values());
+
+      state.customGroceries.forEach((cg) => {
+        list.push({
+          key: `custom::${cg.id}`,
+          customId: cg.id,
+          isCustom: true,
+          name: cg.name,
+          qty: Number(cg.qty) || 1,
+          unit: cg.unit || '',
+          aisle: cg.aisle || 'other',
+          haveAtHome: false,
+          checked: Boolean(cg.checked),
+          sources: ['Custom Grocery'],
+          notes: cg.notes || ''
+        });
+      });
+
+      return list;
+    };
+
+    // --- Sharing & File Actions ---
+    const copyToClipboard = async (text) => {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {}
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch (e) {
+        return false;
+      }
+    };
+
+    const formatGroceryTextForMessaging = () => {
+      const { plan } = state;
+      const items = getConsolidatedGroceryItems().filter((i) => !i.haveAtHome);
+      const lines = [
+        `🛒 Grocery List — ${plan.title || 'Family Meal Plan'}`,
+        plan.storeStopNote ? `Store: ${plan.storeStopNote}` : ''
+      ].filter(Boolean);
+
+      AISLES.forEach((aisle) => {
+        const aisleItems = items.filter((i) => i.aisle === aisle.id);
+        if (aisleItems.length === 0) return;
+        lines.push(`\n${aisle.label}:`);
+        aisleItems.forEach((it) => {
+          const mark = it.checked ? '[x]' : '[ ]';
+          const q = formatQtyUnit(it.qty, it.unit);
+          lines.push(`  ${mark} ${it.name}${q ? ` (${q})` : ''}`);
+        });
+      });
+
+      return lines.join('\n');
+    };
+
+    const exportPlanToFile = () => {
+      try {
+        const slug =
+          (state.plan.title || 'family-meal-plan')
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '') || 'family-meal-plan';
+        const fileName = `${slug}.json`;
+        const blob = new Blob([JSON.stringify(buildSnapshot(), null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Saved "${fileName}"`);
+      } catch (err) {
+        showToast('Could not save file in this browser.');
+      }
+    };
+
+    const importPlanFromFile = (file) => {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const text = ev.target && typeof ev.target.result === 'string' ? ev.target.result : '';
+          const norm = normalizePayload(JSON.parse(text));
+          if (!norm) {
+            showToast('Please choose a valid meal plan .json file.');
+            return;
+          }
+          applyPayload(norm);
+          renderAll();
+          showToast(`Loaded "${state.plan.title}"`);
+        } catch (err) {
+          showToast('Could not read file — make sure it is valid JSON.');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // --- Toast & Modal Helpers ---
+    let toastTimer = null;
+    const showToast = (msg) => {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-icon').innerHTML = ICONS.sparkles;
+      document.getElementById('toast-text').textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 3000);
+    };
+
+    const openModal = (html) => {
+      const backdrop = document.getElementById('modal-backdrop');
+      document.getElementById('modal-card').innerHTML = html;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    };
+
+    const closeModal = () => {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+      document.getElementById('modal-card').innerHTML = '';
+    };
+
+    // --- Meal Editor Modal ---
+    let mealModalState = null;
+    const openMealModal = (dayNum, slotId, existingMealId = null) => {
+      if (existingMealId) {
+        const found = state.meals.find((m) => m.id === existingMealId);
+        if (found) {
+          mealModalState = {
+            id: found.id,
+            day: found.day,
+            slot: found.slot,
+            name: found.name,
+            mealType: found.mealType || 'Meal',
+            servingsMultiplier: found.servingsMultiplier || 1,
+            recipeUrl: found.recipeUrl || '',
+            notes: found.notes || '',
+            ingredients: (found.ingredients || []).map((i) => ({ ...i })),
+            saveAsTemplate: false
+          };
+          renderMealModal();
+          return;
+        }
+      }
+
+      mealModalState = {
+        id: null,
+        day: dayNum,
+        slot: slotId,
+        name: '',
+        mealType: 'Meal',
+        servingsMultiplier: 1,
+        recipeUrl: '',
+        notes: '',
+        ingredients: [],
+        saveAsTemplate: true
+      };
+      renderMealModal();
+    };
+
+    const renderMealModal = () => {
+      const m = mealModalState;
+      if (!m) return;
+
+      const dayOptions = Array.from({ length: state.plan.days }, (_, idx) => idx + 1)
+        .map((d) => {
+          const dt = formatDayDate(state.plan.startDate, d);
+          return `<option value="${d}" ${m.day === d ? 'selected' : ''}>Day ${d}${dt ? ` (${escapeHtml(dt)})` : ''}</option>`;
+        })
+        .join('');
+
+      const slotOptions = MEAL_SLOTS.map(
+        (s) => `<option value="${s.id}" ${m.slot === s.id ? 'selected' : ''}>${escapeHtml(s.label)}</option>`
+      ).join('');
+
+      const typeOptions = MEAL_TYPES.map(
+        (t) => `<option value="${t}" ${m.mealType === t ? 'selected' : ''}>${escapeHtml(t)}</option>`
+      ).join('');
+
+      const aisleOpts = AISLES.map(
+        (a) => `<option value="${a.id}">${escapeHtml(a.label)}</option>`
+      ).join('');
+
+      const ingRows =
+        m.ingredients.length === 0
+          ? `<p class="text-xs text-slate-400 italic">No ingredients linked yet — add ingredients below so they appear on your Grocery List.</p>`
+          : m.ingredients
+              .map(
+                (ing, idx) => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                  <div class="min-w-0 flex-1">
+                    <span class="font-bold text-slate-800">${escapeHtml(ing.name)}</span>
+                    <span class="text-slate-500 ml-1.5">(${escapeHtml(formatQtyUnit(ing.qty, ing.unit))})</span>
+                    <span class="ml-1.5 px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-600">${escapeHtml(getAisleMeta(ing.aisle).label)}</span>
+                    ${ing.haveAtHome ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Have at home</span>' : ''}
+                  </div>
+                  <button type="button" data-action="remove-modal-ing" data-ing-idx="${idx}" class="p-1 text-slate-400 hover:text-rose-600 cursor-pointer">${ICONS.trash}</button>
+                </div>
+              `
+              )
+              .join('');
+
+      openModal(`
+        <div class="space-y-4 max-h-[85vh] overflow-y-auto pr-1">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-lg font-bold text-slate-900">${m.id ? 'Edit Planned Meal' : 'Plan a Meal'}</h3>
+            <button type="button" data-action="close-modal" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer">${ICONS.x}</button>
+          </div>
+
+          <form id="meal-editor-form" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Day</label>
+                <select id="mm-day" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">${dayOptions}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Meal Slot</label>
+                <select id="mm-slot" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">${slotOptions}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Type</label>
+                <select id="mm-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">${typeOptions}</select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Meal Name</label>
+                <input id="mm-name" type="text" required value="${escapeHtml(m.name)}" placeholder="e.g., Chicken Fajitas, Waffles..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Batch (&times;)</label>
+                <select id="mm-mult" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold">
+                  <option value="0.5" ${m.servingsMultiplier === 0.5 ? 'selected' : ''}>0.5&times;</option>
+                  <option value="1" ${m.servingsMultiplier === 1 ? 'selected' : ''}>1&times;</option>
+                  <option value="1.5" ${m.servingsMultiplier === 1.5 ? 'selected' : ''}>1.5&times;</option>
+                  <option value="2" ${m.servingsMultiplier === 2 ? 'selected' : ''}>2&times;</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Recipe Link (Optional)</label>
+                <input
+                  id="mm-recipe-url"
+                  type="url"
+                  value="${escapeHtml(m.recipeUrl || '')}"
+                  placeholder="https://example.com/recipe"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Notes / Dietary Reminder</label>
+                <input
+                  id="mm-notes"
+                  type="text"
+                  value="${escapeHtml(m.notes)}"
+                  placeholder="e.g., Gluten-free tortillas for one person..."
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+                />
+              </div>
+            </div>
+
+            <!-- Linked Ingredients Builder -->
+            <div class="pt-2 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-bold uppercase text-slate-500">Grocery Ingredients for This Meal</label>
+                <span class="text-[11px] text-slate-400">Multiplied by ${m.servingsMultiplier}&times; batch</span>
+              </div>
+              <div class="space-y-1.5">${ingRows}</div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+                <input id="mm-ing-name" type="text" placeholder="Ingredient (e.g., Bell peppers)" class="sm:col-span-4 px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+                <input id="mm-ing-qty" type="number" step="0.25" min="0.25" value="1" class="sm:col-span-2 px-2 py-2 rounded-xl border border-slate-200 text-xs text-center" />
+                <input id="mm-ing-unit" type="text" placeholder="Unit" class="sm:col-span-2 px-2.5 py-2 rounded-xl border border-slate-200 text-xs" />
+                <select id="mm-ing-aisle" class="sm:col-span-2 px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white">${aisleOpts}</select>
+                <button type="button" data-action="add-modal-ing" class="sm:col-span-2 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs cursor-pointer">+ Add</button>
+              </div>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+                <input id="mm-ing-home" type="checkbox" class="rounded text-emerald-600" />
+                <span>Already have this ingredient at home (pantry staple)</span>
+              </label>
+            </div>
+
+            ${
+              !m.id
+                ? `<label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer pt-1">
+                    <input id="mm-save-tpl" type="checkbox" ${m.saveAsTemplate ? 'checked' : ''} class="rounded text-emerald-600" />
+                    <span>Also save this meal &amp; ingredients as a reusable Quick-Add Meal</span>
+                  </label>`
+                : ''
+            }
+
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              ${
+                m.id
+                  ? `<button type="button" data-action="delete-meal" data-meal-id="${escapeHtml(m.id)}" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer">Delete Meal</button>`
+                  : '<div></div>'
+              }
+              <div class="flex items-center gap-2">
+                <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer">
+                  ${m.id ? 'Save Meal' : 'Add to Plan'}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      `);
+    };
+
+    const syncMealModalInputs = () => {
+      if (!mealModalState) return;
+      const dayEl = document.getElementById('mm-day');
+      const slotEl = document.getElementById('mm-slot');
+      const typeEl = document.getElementById('mm-type');
+      const nameEl = document.getElementById('mm-name');
+      const multEl = document.getElementById('mm-mult');
+      const recipeEl = document.getElementById('mm-recipe-url');
+      const notesEl = document.getElementById('mm-notes');
+      const tplEl = document.getElementById('mm-save-tpl');
+      if (dayEl) mealModalState.day = Number(dayEl.value);
+      if (slotEl) mealModalState.slot = slotEl.value;
+      if (typeEl) mealModalState.mealType = typeEl.value;
+      if (nameEl) mealModalState.name = nameEl.value;
+      if (multEl) mealModalState.servingsMultiplier = Number(multEl.value) || 1;
+      if (recipeEl) mealModalState.recipeUrl = recipeEl.value;
+      if (notesEl) mealModalState.notes = notesEl.value;
+      if (tplEl) mealModalState.saveAsTemplate = tplEl.checked;
+    };
+
+    // --- Eater Modal ---
+    let memberModalState = { id: null, name: '', avatar: '🧑', colorId: 'emerald', dietaryNote: '' };
+    const openMemberModal = (existing = null) => {
+      if (existing) {
+        memberModalState = { ...existing };
+      } else {
+        const used = state.members.map((m) => m.colorId);
+        const avail = MEMBER_COLORS.find((c) => !used.includes(c.id) && c.id !== 'slate') || MEMBER_COLORS[0];
+        memberModalState = { id: null, name: '', avatar: '🧑', colorId: avail.id, dietaryNote: '' };
+      }
+      renderMemberModal();
+    };
+
+    const renderMemberModal = () => {
+      const isEdit = Boolean(memberModalState.id);
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">${isEdit ? 'Edit Household Member' : 'Add Household Member'}</h3>
+            <button type="button" data-action="close-modal" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer">${ICONS.x}</button>
+          </div>
+          <form id="member-modal-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Name</label>
+              <input id="mm-member-name" type="text" required value="${escapeHtml(memberModalState.name)}" placeholder="e.g., Tommy, Lexi, Josiah..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Dietary Note or Preference (Optional)</label>
+              <input id="mm-member-diet" type="text" value="${escapeHtml(memberModalState.dietaryNote)}" placeholder="e.g., No nuts, likes mild salsa..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Choose Icon</label>
+              <div class="flex flex-wrap gap-2">
+                ${AVATAR_OPTIONS.map(
+                  (av) => `
+                  <button type="button" data-action="pick-member-avatar" data-avatar="${escapeHtml(av)}" class="w-9 h-9 rounded-xl text-lg flex items-center justify-center border cursor-pointer ${
+                    memberModalState.avatar === av ? 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-500' : 'border-slate-200'
+                  }">${escapeHtml(av)}</button>
+                `
+                ).join('')}
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Color Tag</label>
+              <div class="flex flex-wrap gap-2">
+                ${MEMBER_COLORS.map(
+                  (c) => `
+                  <button type="button" data-action="pick-member-color" data-color="${c.id}" class="px-3 py-1 rounded-xl text-xs font-bold border cursor-pointer ${c.bg} ${c.text} ${
+                    memberModalState.colorId === c.id ? `ring-2 ${c.ring} border-transparent` : c.border
+                  }">${escapeHtml(c.name)}</button>
+                `
+                ).join('')}
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer">${isEdit ? 'Save' : 'Add Member'}</button>
+            </div>
+          </form>
+        </div>
+      `);
+    };
+
+    const openHelpModal = () => {
+      openModal(`
+        <div class="space-y-4 max-h-[82vh] overflow-y-auto pr-1">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="text-emerald-700">${ICONS.helpCircle}</span>
+              <span>How to Use Family Meal Planner &amp; Grocery List</span>
+            </h3>
+            <button type="button" data-action="close-modal" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer">${ICONS.x}</button>
+          </div>
+          <div class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <div class="font-bold text-emerald-950 mb-0.5">1. Set Dates &amp; Plan Daily Meals</div>
+              <p>Choose your <strong>Start Date</strong> and <strong>End Date</strong> to calculate days and nights automatically, toggle which meal slots you use (Breakfast, Lunch, Dinner, Snacks), and click <strong>+ Add</strong> or use quick-add meal ideas.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="font-bold text-slate-900 mb-0.5">2. Auto-Built Grocery List by Aisle</div>
+              <p>Ingredients from your planned meals automatically combine in the <strong>Grocery List</strong> tab grouped by grocery aisle—plus you can add extra snacks or household items directly and mark staples you already have at home.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80">
+              <div class="font-bold text-amber-950 mb-0.5">3. Text Lists, Share Links &amp; Print PDF</div>
+              <p>Your plan auto-saves locally in this browser. Open <strong>Share</strong> to copy a <code>#meals=</code> link, copy plain text for messaging, save/load a <code>.json</code> file, or print/save a PDF.</p>
+            </div>
+          </div>
+          <div class="flex justify-end pt-2">
+            <button type="button" data-action="close-modal" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer">Got It</button>
+          </div>
+        </div>
+      `);
+    };
+
+    const openResetModal = () => {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Start Fresh or Load Sample Week</h3>
+            <button type="button" data-action="close-modal" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer">${ICONS.x}</button>
+          </div>
+          <p class="text-sm text-slate-600">
+            Start a blank meal plan or reload the sample 7-day / 6-night family meal plan.
+          </p>
+          <button
+            type="button"
+            data-action="backup-before-reset"
+            class="w-full py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+          >${ICONS.download}<span>Download Backup of Current Plan First</span></button>
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button type="button" data-action="confirm-blank-plan" class="flex-1 px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm cursor-pointer">Start Blank Plan</button>
+            <button type="button" data-action="confirm-sample-plan" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm cursor-pointer">Load Sample Week</button>
+          </div>
+        </div>
+      `);
+    };
+
+    // --- Render Functions ---
+    const renderHeader = () => {
+      const { plan, meals, activeView, sharedBannerVisible, sharedBannerText, previousBackupBeforeShare } = state;
+      const titleInput = document.getElementById('plan-title-input');
+      if (document.activeElement !== titleInput) titleInput.value = plan.title;
+
+      const startEl = document.getElementById('plan-start-date');
+      const endEl = document.getElementById('plan-end-date');
+      if (document.activeElement !== startEl) startEl.value = plan.startDate;
+      endEl.min = plan.startDate;
+      if (document.activeElement !== endEl) endEl.value = plan.endDate;
+
+      const dLabel = `${plan.days} ${plan.days === 1 ? 'Day' : 'Days'}`;
+      const nLabel = `${plan.nights} ${plan.nights === 1 ? 'Night' : 'Nights'}`;
+      document.getElementById('badge-days-text').textContent = dLabel;
+      document.getElementById('badge-nights-text').textContent = nLabel;
+      document.getElementById('plan-length-card-text').textContent = `${dLabel} • ${nLabel}`;
+
+      const startFmt = formatDayDate(plan.startDate, 1);
+      const endFmt = formatDayDate(plan.startDate, plan.days);
+      document.getElementById('header-date-range').innerHTML =
+        startFmt && endFmt
+          ? `<span class="text-amber-300">${ICONS.calendar}</span><span>${escapeHtml(startFmt)} &mdash; ${escapeHtml(endFmt)}</span>`
+          : '';
+
+      document.getElementById('header-print-btn-text').textContent =
+        activeView === 'print-preview' ? 'Back to Planner' : 'Print / Save PDF';
+
+      const shopItems = getConsolidatedGroceryItems().filter((i) => !i.haveAtHome);
+      const total = shopItems.length;
+      const got = shopItems.filter((i) => i.checked).length;
+      const pct = total === 0 ? 0 : Math.round((got / total) * 100);
+      document.getElementById('grocery-progress-label').textContent = `${got} / ${total} items got (${pct}%)`;
+      document.getElementById('grocery-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('meals-count-badge').innerHTML =
+        `${ICONS.utensils}<span>${meals.length} planned meal${meals.length === 1 ? '' : 's'}</span>`;
+
+      const banner = document.getElementById('shared-link-banner');
+      if (sharedBannerVisible) {
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+        document.getElementById('shared-banner-icon').innerHTML = ICONS.share;
+        document.getElementById('shared-link-banner-text').textContent = sharedBannerText;
+        document.getElementById('revert-shared-plan-btn').classList.toggle('hidden', !previousBackupBeforeShare);
+      } else {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+    };
+
+    const renderMembersStrip = () => {
+      document.getElementById('members-grid').innerHTML = state.members
+        .map((m) => {
+          const c = getMemberColor(m.colorId);
+          return `
+            <div class="group rounded-xl p-3.5 border bg-slate-50/70 hover:bg-white border-slate-200 transition">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg ${c.bg} border ${c.border}">${escapeHtml(m.avatar)}</span>
+                  <div class="min-w-0">
+                    <h3 class="font-bold text-sm text-slate-800 truncate">${escapeHtml(m.name)}</h3>
+                    <p class="text-xs text-slate-500 truncate">${m.dietaryNote ? escapeHtml(m.dietaryNote) : 'No dietary notes'}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  <button type="button" data-action="edit-member" data-member-id="${escapeHtml(m.id)}" title="Edit" class="p-1 text-slate-400 hover:text-slate-700 rounded cursor-pointer">${ICONS.edit}</button>
+                  ${
+                    state.members.length > 1
+                      ? `<button type="button" data-action="delete-member" data-member-id="${escapeHtml(m.id)}" title="Remove" class="p-1 text-slate-400 hover:text-rose-600 rounded cursor-pointer">${ICONS.trash}</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    };
+
+    const renderNavAndSlots = () => {
+      const shopItems = getConsolidatedGroceryItems().filter((i) => !i.haveAtHome);
+      const remaining = shopItems.filter((i) => !i.checked).length;
+
+      const tabs = [
+        { id: 'meals', label: `Meal Schedule (${state.meals.length})`, icon: ICONS.calendarDays, variant: 'emerald' },
+        { id: 'grocery', label: `Grocery List (${remaining} left)`, icon: ICONS.shoppingCart, variant: 'emerald' },
+        { id: 'print-preview', label: 'Print / Export PDF', icon: ICONS.printer, variant: 'amber' }
+      ];
+
+      document.getElementById('nav-tabs-container').innerHTML = tabs
+        .map((t) => {
+          const active = state.activeView === t.id;
+          let cls = 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200';
+          if (active) {
+            cls = t.variant === 'amber' ? 'bg-amber-400 text-slate-950 shadow-sm' : 'bg-emerald-700 text-white shadow-sm';
+          } else if (t.variant === 'amber') {
+            cls = 'bg-white text-slate-700 hover:bg-amber-50 border border-slate-200';
+          }
+          return `
+            <button type="button" data-action="switch-view" data-view="${t.id}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition cursor-pointer ${cls}">
+              ${t.icon}
+              <span>${escapeHtml(t.label)}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      const slotBar = document.getElementById('slot-toggles-bar');
+      if (state.activeView !== 'meals') {
+        slotBar.classList.add('hidden');
+      } else {
+        slotBar.classList.remove('hidden');
+        slotBar.innerHTML =
+          `<span class="text-slate-500 font-semibold mr-1">Slots:</span>` +
+          MEAL_SLOTS.map((s) => {
+            const on = Boolean(state.plan.activeSlots[s.id]);
+            return `
+              <button
+                type="button"
+                data-action="toggle-slot"
+                data-slot="${s.id}"
+                class="px-2.5 py-1 rounded-lg font-semibold border transition cursor-pointer ${
+                  on
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-slate-100 text-slate-400 border-slate-200 line-through'
+                }"
+              >${escapeHtml(s.short)}</button>
+            `;
+          }).join('');
+      }
+    };
+
+    const renderMealsView = () => {
+      const enabledSlots = MEAL_SLOTS.filter((s) => state.plan.activeSlots[s.id]);
+      const activeSlotsList = enabledSlots.length > 0 ? enabledSlots : [MEAL_SLOTS[2]];
+
+      const quickTemplatesHtml = state.templates
+        .map(
+          (tpl, idx) => `
+          <button
+            type="button"
+            data-action="quick-add-template"
+            data-tpl-idx="${idx}"
+            class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-900 border border-slate-200 hover:border-emerald-300 transition flex items-center gap-1 cursor-pointer"
+          >
+            <span class="text-emerald-600">${ICONS.plusSm}</span>
+            <span>${escapeHtml(tpl.name)}</span>
+          </button>
+        `
+        )
+        .join('');
+
+      const dayCards = Array.from({ length: state.plan.days }, (_, idx) => idx + 1)
+        .map((dayNum) => {
+          const dt = formatDayDate(state.plan.startDate, dayNum);
+          const dayMeals = state.meals.filter((m) => m.day === dayNum);
+
+          const slotCols = activeSlotsList
+            .map((sl) => {
+              const slotMeals = dayMeals.filter((m) => m.slot === sl.id);
+              const mealItemsHtml = slotMeals
+                .map((ml) => {
+                  const ingCount = (ml.ingredients || []).length;
+                  const typeBadge =
+                    ml.mealType === 'Leftovers'
+                      ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Leftovers</span>'
+                      : ml.mealType === 'Dine Out'
+                        ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Dine Out</span>'
+                        : '';
+                  const safeRecipe = sanitizeRecipeUrl(ml.recipeUrl);
+                  const recipeLinkHtml = safeRecipe
+                    ? `<a href="${escapeHtml(safeRecipe)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline decoration-emerald-300 underline-offset-2">${ICONS.externalLink}<span>Recipe</span></a>`
+                    : '';
+                  return `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/90 hover:border-emerald-300 transition space-y-1">
+                      <div class="flex items-start justify-between gap-2">
+                        <button type="button" data-action="edit-meal" data-meal-id="${escapeHtml(ml.id)}" class="text-left font-bold text-sm text-slate-800 hover:text-emerald-700 cursor-pointer">
+                          ${escapeHtml(ml.name)}
+                        </button>
+                        <button type="button" data-action="delete-meal" data-meal-id="${escapeHtml(ml.id)}" title="Remove meal" class="p-0.5 text-slate-400 hover:text-rose-600 cursor-pointer">${ICONS.trash}</button>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                        ${typeBadge}
+                        ${ml.servingsMultiplier !== 1 ? `<span class="font-bold text-emerald-700">${ml.servingsMultiplier}&times; batch</span>` : ''}
+                        ${ingCount > 0 ? `<span>${ingCount} ingredient${ingCount === 1 ? '' : 's'}</span>` : ''}
+                        ${recipeLinkHtml}
+                      </div>
+                      ${ml.notes ? `<p class="text-[11px] text-slate-500 italic">${escapeHtml(ml.notes)}</p>` : ''}
+                    </div>
+                  `;
+                })
+                .join('');
+
+              return `
+                <div class="rounded-xl border border-slate-200/80 bg-white p-3 flex flex-col justify-between gap-2.5">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">${escapeHtml(sl.label)}</span>
+                      <button type="button" data-action="open-new-meal" data-day="${dayNum}" data-slot="${sl.id}" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-0.5 cursor-pointer">
+                        ${ICONS.plusSm}<span>Add</span>
+                      </button>
+                    </div>
+                    ${
+                      mealItemsHtml ||
+                      `<p class="text-xs text-slate-400 italic py-2">Nothing planned</p>`
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+              <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-50 to-teal-50/60 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex flex-col items-center justify-center font-extrabold">
+                    <span class="text-[9px] uppercase leading-none">Day</span>
+                    <span class="text-base leading-tight">${dayNum}</span>
+                  </div>
+                  <div>
+                    <div class="font-bold text-slate-900 text-base">
+                      Day ${dayNum}${dt ? ` &bull; ${escapeHtml(dt)}` : ''}
+                    </div>
+                    <div class="text-xs text-slate-500">${dayMeals.length} meal${dayMeals.length === 1 ? '' : 's'} scheduled</div>
+                  </div>
+                </div>
+                <button type="button" data-action="open-new-meal" data-day="${dayNum}" data-slot="${activeSlotsList[0].id}" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50 transition cursor-pointer">
+                  + Plan Meal
+                </button>
+              </div>
+              <div class="p-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 bg-slate-50/40">
+                ${slotCols}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-3 space-y-5 lg:sticky lg:top-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                <span class="text-emerald-700">${ICONS.plus}</span>
+                <span>Quick-Add Meal Ideas</span>
+              </h3>
+              <p class="text-xs text-slate-500">
+                Tap a meal idea to add it with its ingredients to Day 1 (or edit its day/slot in the form):
+              </p>
+              <div class="flex flex-wrap gap-1.5">${quickTemplatesHtml}</div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Store / Shopping Note
+              </label>
+              <input
+                type="text"
+                data-store-note-input="true"
+                value="${escapeHtml(state.plan.storeStopNote || '')}"
+                placeholder="e.g., Main grocery run on Sunday..."
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div class="lg:col-span-9 space-y-5">${dayCards}</div>
+        </div>
+      `;
+    };
+
+    const renderGroceryView = () => {
+      const allItems = getConsolidatedGroceryItems();
+      const q = state.grocerySearch.trim().toLowerCase();
+
+      const filtered = allItems.filter((it) => {
+        if (state.selectedAisleFilter !== 'all' && it.aisle !== state.selectedAisleFilter) return false;
+        if (state.hideBoughtInGrocery && it.checked && !it.haveAtHome) return false;
+        if (state.hidePantryInGrocery && it.haveAtHome) return false;
+        if (q) {
+          const hay = `${it.name} ${it.notes} ${it.sources.join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const aisleFilterPills =
+        `<button type="button" data-action="filter-aisle" data-aisle="all" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+          state.selectedAisleFilter === 'all'
+            ? 'bg-slate-800 text-white'
+            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+        }">All Aisles (${allItems.length})</button>` +
+        AISLES.map((a) => {
+          const cnt = allItems.filter((i) => i.aisle === a.id).length;
+          return `
+            <button type="button" data-action="filter-aisle" data-aisle="${a.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+              state.selectedAisleFilter === a.id
+                ? 'bg-emerald-700 text-white'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            }">${escapeHtml(a.label)} (${cnt})</button>
+          `;
+        }).join('');
+
+      const aisleOpts = AISLES.map((a) => `<option value="${a.id}">${escapeHtml(a.label)}</option>`).join('');
+
+      const activeAisles = AISLES.filter(
+        (a) =>
+          (state.selectedAisleFilter === 'all' || state.selectedAisleFilter === a.id) &&
+          filtered.some((i) => i.aisle === a.id)
+      );
+
+      const aisleSectionsHtml =
+        activeAisles.length === 0
+          ? `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+              No grocery items match your current filters. Add a custom grocery item on the left or plan meals with ingredients.
+            </div>`
+          : activeAisles
+              .map((aisle) => {
+                const rows = filtered
+                  .filter((i) => i.aisle === aisle.id)
+                  .map((it) => {
+                    const qtyText = formatQtyUnit(it.qty, it.unit);
+                    const isDone = it.checked && !it.haveAtHome;
+                    return `
+                      <div class="group flex items-start sm:items-center justify-between gap-3 p-3 rounded-xl border transition ${
+                        it.haveAtHome
+                          ? 'bg-amber-50/50 border-amber-200/80'
+                          : isDone
+                            ? 'bg-slate-50/80 border-slate-200/70 opacity-75'
+                            : 'bg-white border-slate-200 hover:border-emerald-300'
+                      }">
+                        <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                          ${
+                            it.haveAtHome
+                              ? `<span class="mt-0.5 sm:mt-0 px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold flex-shrink-0">At Home</span>`
+                              : `<button
+                                  type="button"
+                                  data-action="toggle-grocery-item"
+                                  data-gkey="${escapeHtml(it.key)}"
+                                  ${it.isCustom && it.customId ? `data-custom-id="${escapeHtml(it.customId)}"` : ''}
+                                  class="mt-0.5 sm:mt-0 w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 transition cursor-pointer ${
+                                    isDone
+                                      ? 'bg-emerald-600 text-white'
+                                      : 'border-2 border-slate-300 text-transparent hover:border-emerald-500 bg-white'
+                                  }"
+                                >${ICONS.check}</button>`
+                          }
+                          <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                              <span class="font-semibold text-sm sm:text-base ${
+                                isDone ? 'line-through text-slate-400' : 'text-slate-800'
+                              }">${escapeHtml(it.name)}</span>
+                              ${
+                                qtyText
+                                  ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">${escapeHtml(qtyText)}</span>`
+                                  : ''
+                              }
+                              <span class="text-[11px] text-slate-400">From: ${escapeHtml(it.sources.join(', '))}</span>
+                            </div>
+                            ${it.notes ? `<p class="text-xs text-slate-500 mt-0.5 italic">${escapeHtml(it.notes)}</p>` : ''}
+                          </div>
+                        </div>
+
+                        ${
+                          it.isCustom && it.customId
+                            ? `<button type="button" data-action="delete-custom-grocery" data-custom-id="${escapeHtml(it.customId)}" title="Remove custom item" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg cursor-pointer">${ICONS.trash}</button>`
+                            : ''
+                        }
+                      </div>
+                    `;
+                  })
+                  .join('');
+
+                return `
+                  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                      <span class="px-2.5 py-1 rounded-lg border text-xs font-extrabold ${aisle.badge}">${escapeHtml(aisle.label)}</span>
+                      <span class="text-xs font-semibold text-slate-500">${filtered.filter((i) => i.aisle === aisle.id).length} item(s)</span>
+                    </div>
+                    <div class="p-4 space-y-2">${rows}</div>
+                  </div>
+                `;
+              })
+              .join('');
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4 lg:sticky lg:top-6">
+            <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+              <span class="text-emerald-700">${ICONS.plus}</span>
+              <span>Add Extra Grocery Item</span>
+            </h3>
+            <p class="text-xs text-slate-500">
+              Add snacks, drinks, breakfast staples, or household items that aren't tied to a specific meal.
+            </p>
+            <form id="add-custom-grocery-form" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Item Name</label>
+                <input id="cg-name" type="text" required placeholder="e.g., Bananas, Crackers, Milk..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Qty</label>
+                  <input id="cg-qty" type="number" step="0.25" min="0.25" value="1" class="w-full px-2 py-2 rounded-xl border border-slate-200 text-sm text-center" />
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Unit (Optional)</label>
+                  <input id="cg-unit" type="text" placeholder="bunch, bag, box..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Aisle</label>
+                <select id="cg-aisle" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">${aisleOpts}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Note (Optional)</label>
+                <input id="cg-notes" type="text" placeholder="Brand preference, size..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+                Add to Grocery List
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-8 space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <input
+                  id="grocery-search-input"
+                  type="text"
+                  value="${escapeHtml(state.grocerySearch)}"
+                  placeholder="Search groceries or meals..."
+                  class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 w-full sm:w-60"
+                />
+                <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input id="hide-bought-cb" type="checkbox" ${state.hideBoughtInGrocery ? 'checked' : ''} class="rounded text-emerald-600" />
+                    <span>Hide Checked</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input id="hide-pantry-cb" type="checkbox" ${state.hidePantryInGrocery ? 'checked' : ''} class="rounded text-emerald-600" />
+                    <span>Hide "At Home"</span>
+                  </label>
+                  <button type="button" data-action="clear-checked-groceries" class="text-rose-600 hover:text-rose-700 font-bold cursor-pointer">
+                    Uncheck All
+                  </button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">${aisleFilterPills}</div>
+            </div>
+
+            <div class="space-y-5">${aisleSectionsHtml}</div>
+          </div>
+        </div>
+      `;
+    };
+
+    const buildPrintableHtml = () => {
+      const { plan, members, meals, printMode, printShowBought, printPageBreakBetween } = state;
+      const startFmt = formatDayDate(plan.startDate, 1);
+      const endFmt = formatDayDate(plan.startDate, plan.days);
+
+      const showMeals = printMode === 'both' || printMode === 'meals-only';
+      const showGrocery = printMode === 'both' || printMode === 'grocery-only';
+
+      let mealsHtml = '';
+      if (showMeals) {
+        const dayBlocks = Array.from({ length: plan.days }, (_, idx) => idx + 1)
+          .map((d) => {
+            const dt = formatDayDate(plan.startDate, d);
+            const dMeals = meals.filter((m) => m.day === d);
+            const lines =
+              dMeals.length === 0
+                ? `<p class="text-xs text-slate-400 italic">No meals listed for Day ${d}.</p>`
+                : dMeals
+                    .map((ml) => {
+                      const sl = MEAL_SLOTS.find((x) => x.id === ml.slot)?.label || ml.slot;
+                      return `<div class="text-sm py-0.5"><strong class="text-slate-800">${escapeHtml(sl)}:</strong> ${escapeHtml(ml.name)}${
+                        ml.mealType !== 'Meal' ? ` <em>(${escapeHtml(ml.mealType)})</em>` : ''
+                      }${ml.notes ? ` <span class="text-xs text-slate-500">&mdash; ${escapeHtml(ml.notes)}</span>` : ''}</div>`;
+                    })
+                    .join('');
+            return `
+              <div class="print-avoid-break border border-slate-300 rounded-lg p-3">
+                <div class="font-bold text-sm text-slate-900 border-b border-slate-200 pb-1 mb-1.5">
+                  Day ${d}${dt ? ` &bull; ${escapeHtml(dt)}` : ''}
+                </div>
+                ${lines}
+              </div>
+            `;
+          })
+          .join('');
+
+        mealsHtml = `
+          <div class="space-y-3">
+            <h2 class="text-lg font-bold text-slate-900 border-b border-slate-400 pb-1">Meal Schedule</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${dayBlocks}</div>
+          </div>
+        `;
+      }
+
+      let groceryHtml = '';
+      if (showGrocery) {
+        const gItems = getConsolidatedGroceryItems().filter((i) => !i.haveAtHome && (printShowBought || !i.checked));
+        const aisleBlocks = AISLES.map((aisle) => {
+          const list = gItems.filter((i) => i.aisle === aisle.id);
+          if (list.length === 0) return '';
+          return `
+            <div class="print-avoid-break space-y-1">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 bg-slate-100 px-2.5 py-1 rounded">${escapeHtml(aisle.label)}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 px-1">
+                ${list
+                  .map((it) => {
+                    const q = formatQtyUnit(it.qty, it.unit);
+                    return `
+                      <div class="flex items-start gap-2 text-sm py-0.5">
+                        <span class="mt-0.5 w-4 h-4 rounded-sm border border-slate-800 flex items-center justify-center flex-shrink-0 ${
+                          it.checked ? 'bg-slate-800 text-white' : 'bg-white'
+                        }">${it.checked ? ICONS.checkSm : ''}</span>
+                        <span class="${it.checked ? 'line-through text-slate-500' : 'text-slate-900'}">
+                          ${escapeHtml(it.name)}${q ? ` <strong>(${escapeHtml(q)})</strong>` : ''}
+                        </span>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        groceryHtml = `
+          <div class="${showMeals && printMode === 'both' && printPageBreakBetween ? 'print-page-break pt-2' : 'print-avoid-break'} space-y-3">
+            <h2 class="text-lg font-bold text-slate-900 border-b border-slate-400 pb-1">Grocery List</h2>
+            ${aisleBlocks || '<p class="text-xs text-slate-400 italic">No grocery items to print.</p>'}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="text-slate-900 space-y-8">
+          <div class="border-b-2 border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-widest text-slate-500">Family Meal Plan &amp; Grocery Sheet</p>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">${escapeHtml(plan.title || 'Meal Plan')}</h1>
+              <p class="text-sm text-slate-700 mt-1 font-semibold">
+                ${startFmt && endFmt ? `${escapeHtml(startFmt)} – ${escapeHtml(endFmt)} • ` : ''}${plan.days} Days &bull; ${plan.nights} Nights
+              </p>
+            </div>
+            <div class="text-xs text-slate-600 sm:text-right">
+              <div>Household: <strong class="text-slate-900">${escapeHtml(members.map((m) => m.name).join(', '))}</strong></div>
+            </div>
+          </div>
+
+          ${mealsHtml}
+          ${groceryHtml}
+
+          <div class="print-avoid-break pt-6 border-t border-dashed border-slate-300">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Extra Store / Kitchen Notes</p>
+            <div class="grid grid-cols-2 gap-6">
+              <div class="border-b border-slate-300 h-6"></div>
+              <div class="border-b border-slate-300 h-6"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    };
+
+    const renderPrintViews = () => {
+      const html = buildPrintableHtml();
+      document.getElementById('print-only-root').innerHTML = html;
+
+      const printWs = document.getElementById('print-preview-workspace');
+      const plannerWs = document.getElementById('planner-workspace');
+
+      if (state.activeView === 'print-preview') {
+        plannerWs.classList.add('hidden');
+        printWs.classList.remove('hidden');
+
+        printWs.innerHTML = `
+          <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Print &amp; Save as PDF</h2>
+              <p class="text-sm text-slate-600">Choose what to include and click <strong>Print / Save PDF</strong>.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+                <button type="button" data-action="set-print-mode" data-mode="both" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${state.printMode === 'both' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">Meals &amp; Grocery</button>
+                <button type="button" data-action="set-print-mode" data-mode="grocery-only" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${state.printMode === 'grocery-only' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">Grocery Only</button>
+                <button type="button" data-action="set-print-mode" data-mode="meals-only" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${state.printMode === 'meals-only' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">Meals Only</button>
+              </div>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
+                <input id="print-show-bought-cb" type="checkbox" ${state.printShowBought ? 'checked' : ''} class="rounded text-emerald-600" />
+                <span>Include checked items</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
+                <input id="print-pagebreak-cb" type="checkbox" ${state.printPageBreakBetween ? 'checked' : ''} class="rounded text-emerald-600" />
+                <span>Page break before grocery</span>
+              </label>
+              <button type="button" data-action="trigger-browser-print" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md cursor-pointer">
+                ${ICONS.printer}<span>Print / Save PDF</span>
+              </button>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-10 max-w-4xl mx-auto">${html}</div>
+        `;
+      } else {
+        printWs.classList.add('hidden');
+        plannerWs.classList.remove('hidden');
+      }
+    };
+
+    const renderActiveWorkspace = () => {
+      const ws = document.getElementById('planner-workspace');
+      if (state.activeView === 'meals') ws.innerHTML = renderMealsView();
+      else if (state.activeView === 'grocery') ws.innerHTML = renderGroceryView();
+    };
+
+    const renderAll = () => {
+      saveToStorage();
+      renderHeader();
+      renderMembersStrip();
+      renderNavAndSlots();
+      if (state.activeView !== 'print-preview') renderActiveWorkspace();
+      renderPrintViews();
+    };
+
+    const applyDates = (nextStart, nextEnd) => {
+      const safeEnd = nextEnd < nextStart ? nextStart : nextEnd;
+      const { days, nights } = calculateDaysAndNights(nextStart, safeEnd);
+      state.plan.startDate = nextStart;
+      state.plan.endDate = safeEnd;
+      state.plan.days = days;
+      state.plan.nights = nights;
+      state.meals = state.meals.map((ml) => (ml.day > days ? { ...ml, day: days } : ml));
+      renderAll();
+    };
+
+    // --- Event Listeners ---
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('header-utensils-icon').innerHTML = ICONS.utensils;
+      document.getElementById('header-pin-icon').innerHTML = ICONS.pin;
+      document.getElementById('header-upload-icon').innerHTML = ICONS.upload;
+      document.getElementById('header-share-icon').innerHTML = ICONS.share;
+      document.getElementById('header-share-chevron').innerHTML = ICONS.chevronDown;
+      document.getElementById('menu-share-link-icon').innerHTML = ICONS.share;
+      document.getElementById('menu-copy-text-icon').innerHTML = ICONS.messageSquare;
+      document.getElementById('menu-print-icon').innerHTML = ICONS.printer;
+      document.getElementById('menu-save-file-icon').innerHTML = ICONS.download;
+      document.getElementById('header-help-icon').innerHTML = ICONS.helpCircle;
+      document.getElementById('open-reset-modal-btn').innerHTML = ICONS.rotateCcw;
+      document.getElementById('members-section-icon').innerHTML = ICONS.users;
+      document.getElementById('add-member-btn').innerHTML = `${ICONS.userPlus}<span>Add Household Member</span>`;
+
+      document.getElementById('plan-title-input').addEventListener('input', (e) => {
+        state.plan.title = e.target.value;
+        saveToStorage();
+        renderPrintViews();
+      });
+
+      const startEl = document.getElementById('plan-start-date');
+      const endEl = document.getElementById('plan-end-date');
+      const onDatesChange = () => {
+        if (!startEl.value || !endEl.value) return;
+        applyDates(startEl.value, endEl.value);
+      };
+      startEl.addEventListener('change', onDatesChange);
+      endEl.addEventListener('change', onDatesChange);
+
+      const menuBtn = document.getElementById('share-menu-btn');
+      const menu = document.getElementById('share-dropdown-menu');
+      const setMenuOpen = (open) => {
+        menu.classList.toggle('hidden', !open);
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+
+      menuBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setMenuOpen(menu.classList.contains('hidden'));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!menu.classList.contains('hidden')) {
+          const wrap = document.getElementById('share-dropdown-container');
+          if (wrap && !wrap.contains(e.target)) setMenuOpen(false);
+        }
+      });
+
+      document.getElementById('share-link-btn').addEventListener('click', async () => {
+        setMenuOpen(false);
+        const url = syncUrlHash();
+        const ok = await copyToClipboard(url);
+        showToast(ok ? 'Shareable #meals= link copied to clipboard!' : 'Could not copy link automatically.');
+      });
+
+      document.getElementById('copy-text-btn').addEventListener('click', async () => {
+        setMenuOpen(false);
+        const ok = await copyToClipboard(formatGroceryTextForMessaging());
+        showToast(ok ? 'Grocery list copied for texting!' : 'Could not copy grocery text.');
+      });
+
+      document.getElementById('header-print-btn').addEventListener('click', () => {
+        setMenuOpen(false);
+        state.activeView = state.activeView === 'print-preview' ? 'meals' : 'print-preview';
+        renderAll();
+      });
+
+      document.getElementById('save-plan-file-btn').addEventListener('click', () => {
+        setMenuOpen(false);
+        exportPlanToFile();
+      });
+
+      const fileInput = document.getElementById('load-plan-file-input');
+      document.getElementById('load-plan-file-btn').addEventListener('click', () => {
+        fileInput.value = '';
+        fileInput.click();
+      });
+      fileInput.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) importPlanFromFile(f);
+      });
+
+      document.getElementById('open-help-modal-btn').addEventListener('click', openHelpModal);
+      document.getElementById('open-reset-modal-btn').addEventListener('click', openResetModal);
+      document.getElementById('add-member-btn').addEventListener('click', () => openMemberModal(null));
+
+      document.getElementById('keep-shared-plan-btn').addEventListener('click', () => {
+        state.sharedBannerVisible = false;
+        state.previousBackupBeforeShare = null;
+        renderHeader();
+      });
+
+      document.getElementById('revert-shared-plan-btn').addEventListener('click', () => {
+        if (!state.previousBackupBeforeShare) return;
+        const norm = normalizePayload(state.previousBackupBeforeShare);
+        state.sharedBannerVisible = false;
+        state.previousBackupBeforeShare = null;
+        if (norm) {
+          applyPayload(norm);
+          renderAll();
+          showToast('Reverted to your previous meal plan.');
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (e.target.getAttribute('data-store-note-input')) {
+          state.plan.storeStopNote = e.target.value;
+          saveToStorage();
+        }
+        if (e.target.id === 'grocery-search-input') {
+          state.grocerySearch = e.target.value;
+          renderActiveWorkspace();
+        }
+        if (e.target.id === 'mm-member-name') memberModalState.name = e.target.value;
+        if (e.target.id === 'mm-member-diet') memberModalState.dietaryNote = e.target.value;
+      });
+
+      document.addEventListener('change', (e) => {
+        if (e.target.id === 'hide-bought-cb') {
+          state.hideBoughtInGrocery = e.target.checked;
+          renderActiveWorkspace();
+        }
+        if (e.target.id === 'hide-pantry-cb') {
+          state.hidePantryInGrocery = e.target.checked;
+          renderActiveWorkspace();
+        }
+        if (e.target.id === 'print-show-bought-cb') {
+          state.printShowBought = e.target.checked;
+          renderPrintViews();
+        }
+        if (e.target.id === 'print-pagebreak-cb') {
+          state.printPageBreakBetween = e.target.checked;
+          renderPrintViews();
+        }
+        if (e.target.id === 'mm-mult') {
+          syncMealModalInputs();
+          renderMealModal();
+        }
+      });
+
+      document.addEventListener('submit', (e) => {
+        if (e.target.id === 'meal-editor-form') {
+          e.preventDefault();
+          syncMealModalInputs();
+          const m = mealModalState;
+          if (!m || !m.name.trim()) return;
+
+          const record = {
+            id: m.id || `meal_${Date.now()}`,
+            day: m.day,
+            slot: m.slot,
+            name: m.name.trim(),
+            mealType: m.mealType,
+            servingsMultiplier: m.servingsMultiplier,
+            recipeUrl: sanitizeRecipeUrl(m.recipeUrl),
+            notes: m.notes.trim(),
+            ingredients: m.mealType === 'Dine Out' || m.mealType === 'Leftovers' ? [] : m.ingredients
+          };
+
+          if (m.id) {
+            state.meals = state.meals.map((x) => (x.id === record.id ? record : x));
+            showToast(`Updated "${record.name}"`);
+          } else {
+            state.meals.push(record);
+            if (m.saveAsTemplate && record.name) {
+              state.templates.unshift({
+                id: `tpl_${Date.now()}`,
+                name: record.name,
+                slot: record.slot,
+                mealType: record.mealType,
+                recipeUrl: record.recipeUrl,
+                notes: record.notes,
+                ingredients: record.ingredients.map((i) => ({
+                  name: i.name,
+                  qty: i.qty,
+                  unit: i.unit,
+                  aisle: i.aisle
+                }))
+              });
+            }
+            showToast(`Added "${record.name}" to Day ${record.day}`);
+          }
+
+          mealModalState = null;
+          closeModal();
+          renderAll();
+        }
+
+        if (e.target.id === 'member-modal-form') {
+          e.preventDefault();
+          const nameVal = document.getElementById('mm-member-name').value.trim();
+          const dietVal = document.getElementById('mm-member-diet').value.trim();
+          if (!nameVal) return;
+          if (memberModalState.id) {
+            state.members = state.members.map((m) =>
+              m.id === memberModalState.id
+                ? { ...m, name: nameVal, avatar: memberModalState.avatar, colorId: memberModalState.colorId, dietaryNote: dietVal }
+                : m
+            );
+            showToast(`Updated ${nameVal}`);
+          } else {
+            state.members.push({
+              id: `m_${Date.now()}`,
+              name: nameVal,
+              avatar: memberModalState.avatar,
+              colorId: memberModalState.colorId,
+              dietaryNote: dietVal
+            });
+            showToast(`Added ${nameVal}`);
+          }
+          closeModal();
+          renderAll();
+        }
+
+        if (e.target.id === 'add-custom-grocery-form') {
+          e.preventDefault();
+          const nameEl = document.getElementById('cg-name');
+          const qtyEl = document.getElementById('cg-qty');
+          const unitEl = document.getElementById('cg-unit');
+          const aisleEl = document.getElementById('cg-aisle');
+          const notesEl = document.getElementById('cg-notes');
+          const n = nameEl.value.trim();
+          if (!n) return;
+          state.customGroceries.unshift({
+            id: `cg_${Date.now()}`,
+            name: n,
+            qty: Math.max(0.25, Number(qtyEl.value) || 1),
+            unit: unitEl.value.trim(),
+            aisle: aisleEl.value,
+            checked: false,
+            notes: notesEl.value.trim()
+          });
+          nameEl.value = '';
+          qtyEl.value = '1';
+          unitEl.value = '';
+          notesEl.value = '';
+          renderAll();
+          showToast(`Added "${n}" to Grocery List`);
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') {
+          closeModal();
+          return;
+        }
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+
+        if (action === 'close-modal') closeModal();
+        else if (action === 'switch-view') {
+          state.activeView = btn.getAttribute('data-view');
+          renderAll();
+        } else if (action === 'toggle-slot') {
+          const sl = btn.getAttribute('data-slot');
+          state.plan.activeSlots[sl] = !state.plan.activeSlots[sl];
+          renderAll();
+        } else if (action === 'open-new-meal') {
+          openMealModal(Number(btn.getAttribute('data-day')) || 1, btn.getAttribute('data-slot') || 'dinner', null);
+        } else if (action === 'edit-meal') {
+          openMealModal(1, 'dinner', btn.getAttribute('data-meal-id'));
+        } else if (action === 'delete-meal') {
+          const id = btn.getAttribute('data-meal-id');
+          state.meals = state.meals.filter((m) => m.id !== id);
+          mealModalState = null;
+          closeModal();
+          renderAll();
+          showToast('Removed meal');
+        } else if (action === 'quick-add-template') {
+          const tpl = state.templates[Number(btn.getAttribute('data-tpl-idx'))];
+          if (!tpl) return;
+          state.meals.push({
+            id: `meal_${Date.now()}`,
+            day: 1,
+            slot: tpl.slot || 'dinner',
+            name: tpl.name,
+            mealType: tpl.mealType || 'Meal',
+            servingsMultiplier: 1,
+            recipeUrl: sanitizeRecipeUrl(tpl.recipeUrl),
+            notes: tpl.notes || '',
+            ingredients: (tpl.ingredients || []).map((i, idx) => ({
+              id: `ing_${Date.now()}_${idx}`,
+              name: i.name,
+              qty: i.qty,
+              unit: i.unit || '',
+              aisle: i.aisle || 'other',
+              haveAtHome: false
+            }))
+          });
+          renderAll();
+          showToast(`Added "${tpl.name}" to Day 1`);
+        } else if (action === 'add-modal-ing') {
+          syncMealModalInputs();
+          const nEl = document.getElementById('mm-ing-name');
+          const qEl = document.getElementById('mm-ing-qty');
+          const uEl = document.getElementById('mm-ing-unit');
+          const aEl = document.getElementById('mm-ing-aisle');
+          const hEl = document.getElementById('mm-ing-home');
+          const ingName = nEl.value.trim();
+          if (!ingName) return;
+          mealModalState.ingredients.push({
+            id: `ing_${Date.now()}`,
+            name: ingName,
+            qty: Math.max(0.25, Number(qEl.value) || 1),
+            unit: uEl.value.trim(),
+            aisle: aEl.value,
+            haveAtHome: Boolean(hEl && hEl.checked)
+          });
+          renderMealModal();
+        } else if (action === 'remove-modal-ing') {
+          syncMealModalInputs();
+          const idx = Number(btn.getAttribute('data-ing-idx'));
+          mealModalState.ingredients.splice(idx, 1);
+          renderMealModal();
+        } else if (action === 'edit-member') {
+          const found = state.members.find((m) => m.id === btn.getAttribute('data-member-id'));
+          if (found) openMemberModal(found);
+        } else if (action === 'delete-member') {
+          const id = btn.getAttribute('data-member-id');
+          if (state.members.length <= 1) return;
+          state.members = state.members.filter((m) => m.id !== id);
+          renderAll();
+        } else if (action === 'pick-member-avatar') {
+          memberModalState.avatar = btn.getAttribute('data-avatar');
+          renderMemberModal();
+        } else if (action === 'pick-member-color') {
+          memberModalState.colorId = btn.getAttribute('data-color');
+          renderMemberModal();
+        } else if (action === 'filter-aisle') {
+          state.selectedAisleFilter = btn.getAttribute('data-aisle');
+          renderActiveWorkspace();
+        } else if (action === 'toggle-grocery-item') {
+          const gkey = btn.getAttribute('data-gkey');
+          const customId = btn.getAttribute('data-custom-id');
+          if (customId) {
+            state.customGroceries = state.customGroceries.map((cg) =>
+              cg.id === customId ? { ...cg, checked: !cg.checked } : cg
+            );
+          } else if (gkey) {
+            state.checkedIngredientKeys[gkey] = !state.checkedIngredientKeys[gkey];
+          }
+          renderAll();
+        } else if (action === 'delete-custom-grocery') {
+          const cid = btn.getAttribute('data-custom-id');
+          state.customGroceries = state.customGroceries.filter((cg) => cg.id !== cid);
+          renderAll();
+        } else if (action === 'clear-checked-groceries') {
+          state.checkedIngredientKeys = {};
+          state.customGroceries = state.customGroceries.map((cg) => ({ ...cg, checked: false }));
+          renderAll();
+          showToast('Cleared checked grocery items');
+        } else if (action === 'set-print-mode') {
+          state.printMode = btn.getAttribute('data-mode');
+          renderPrintViews();
+        } else if (action === 'trigger-browser-print') {
+          window.print();
+        } else if (action === 'backup-before-reset') {
+          exportPlanToFile();
+        } else if (action === 'confirm-sample-plan') {
+          applyPayload(
+            normalizePayload({
+              plan: getSamplePlan(),
+              members: getSampleMembers(),
+              meals: getSampleMeals(),
+              customGroceries: getSampleCustomGroceries(),
+              templates: STARTER_MEAL_TEMPLATES
+            })
+          );
+          closeModal();
+          renderAll();
+          showToast('Loaded sample family meal week!');
+        } else if (action === 'confirm-blank-plan') {
+          const today = toDateInputString(new Date());
+          const end = addDaysToDateStr(today, 6);
+          applyPayload({
+            plan: {
+              title: 'Family Meal Plan',
+              startDate: today,
+              endDate: end,
+              days: 7,
+              nights: 6,
+              storeStopNote: '',
+              activeSlots: { breakfast: true, lunch: true, dinner: true, snacks: true }
+            },
+            members: getSampleMembers(),
+            meals: [],
+            customGroceries: [],
+            templates: STARTER_MEAL_TEMPLATES
+          });
+          closeModal();
+          renderAll();
+          showToast('Started a blank 7-day meal plan');
+        }
+      });
+
+      renderAll();
+
+      if (pendingShared) {
+        const incoming = pendingShared.normalized;
+        openModal(`
+          <div class="space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">Shared Meal Plan Link Detected</h3>
+            <p class="text-sm text-slate-600">This link has <strong>${escapeHtml(incoming.plan.title)}</strong> (${incoming.plan.days} Days • ${incoming.meals.length} meals). Replace your current saved meal plan?</p>
+            <div class="flex gap-2.5 pt-2">
+              <button type="button" data-action="close-modal" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold cursor-pointer">Keep Current Plan</button>
+              <button type="button" id="confirm-load-shared-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold cursor-pointer">Load Shared Plan</button>
+            </div>
+          </div>
+        `);
+        const btn = document.getElementById('confirm-load-shared-btn');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            const { normalized, previousBackup } = pendingShared;
+            pendingShared = null;
+            applyPayload(normalized, { fromSharedLink: true, previousBackup });
+            closeModal();
+            renderAll();
+            showToast(`Loaded "${state.plan.title}" from shared link!`);
+          });
+        }
+      } else if (hashFailed) {
+        showToast('Could not read shared link data — showing current meal plan.');
+      }
+    });
+  </script>
+</body>
+</html>
